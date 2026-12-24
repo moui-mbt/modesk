@@ -1,0 +1,13 @@
+import {
+  "wzzc-dev/moui/views",
+  "wzzc-dev/moui",
+  "wzzc-dev/moui/core",
+  "wzzc-dev/moui/services",
+  "moonbitlang/core/json",
+}
+
+supported_targets = "+native+wasm-gc"
+
+options(
+  targets: { },
+)

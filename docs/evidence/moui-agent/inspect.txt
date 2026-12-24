@@ -1,0 +1,2836 @@
+--- command ---
+LIBRARY_PATH=/home/chuang/.local/lib moui agent inspect /home/chuang/Code/modesk --width 1000 --height 740 --scale 1 --compact --json
+--- timestamp ---
+2026-12-24T12:19:11+08:00
+--- output ---
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "tool": "agent.inspect",
+  "toolVersion": "0.11.2",
+  "project": {
+    "root": "/home/chuang/Code/modesk",
+    "module": "moui-mbt/modesk",
+    "app": "app"
+  },
+  "report": {
+    "runtime": {
+      "size": {
+        "width": 1000,
+        "height": 740
+      },
+      "dirty_count": 1,
+      "needs_rebuild": false,
+      "needs_layout": false,
+      "needs_paint": false,
+      "needs_redraw": true,
+      "draw_command_count": 60,
+      "last_frame_timing": {
+        "build_ms": 0,
+        "layout_ms": 0,
+        "paint_ms": 0,
+        "draw_ms": 0,
+        "total_ms": 0
+      },
+      "last_event_hit_path": [],
+      "program_dispatched_count": 3,
+      "program_update_count": 3,
+      "program_pending_message_count": 0,
+      "active_effect_task_count": 0
+    },
+    "view_tree": {
+      "root_kind": "Center",
+      "node_count": 80,
+      "control_count": 1,
+      "modified_count": 31,
+      "dirty_build_count": 0,
+      "dirty_layout_count": 0,
+      "dirty_paint_count": 0
+    },
+    "layout": {
+      "root_frame": {
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 1000,
+          "height": 740
+        }
+      },
+      "node_count": 80,
+      "leaf_count": 28,
+      "max_depth": 13,
+      "bounds": [
+        {
+          "element_id": 1,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 1000,
+              "height": 740
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 1000,
+              "height": 740
+            },
+            "max": {
+              "width": 1000,
+              "height": 740
+            }
+          },
+          "depth": 0,
+          "child_count": 1
+        },
+        {
+          "element_id": 2,
+          "frame": {
+            "origin": {
+              "x": 80,
+              "y": 50
+            },
+            "size": {
+              "width": 840,
+              "height": 640
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 1000,
+              "height": 740
+            }
+          },
+          "depth": 1,
+          "child_count": 1
+        },
+        {
+          "element_id": 3,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 840,
+              "height": 640
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 840,
+              "height": 640
+            }
+          },
+          "depth": 2,
+          "child_count": 1
+        },
+        {
+          "element_id": 4,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 840,
+              "height": 640
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 840,
+              "height": 640
+            },
+            "max": {
+              "width": 840,
+              "height": 640
+            }
+          },
+          "depth": 3,
+          "child_count": 1
+        },
+        {
+          "element_id": 5,
+          "frame": {
+            "origin": {
+              "x": 18,
+              "y": 18
+            },
+            "size": {
+              "width": 804,
+              "height": 604
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 604
+            },
+            "max": {
+              "width": 804,
+              "height": 604
+            }
+          },
+          "depth": 4,
+          "child_count": 15
+        },
+        {
+          "element_id": 6,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 24.4453125
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 5,
+          "child_count": 3
+        },
+        {
+          "element_id": 7,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 93,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 8,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 93,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 9,
+          "frame": {
+            "origin": {
+              "x": 103,
+              "y": 0.22265625
+            },
+            "size": {
+              "width": 160.71435546875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 10,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160.71435546875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 1
+        },
+        {
+          "element_id": 11,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160.71435546875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24
+            }
+          },
+          "depth": 8,
+          "child_count": 1
+        },
+        {
+          "element_id": 12,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160.71435546875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24
+            }
+          },
+          "depth": 9,
+          "child_count": 1
+        },
+        {
+          "element_id": 13,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160.71435546875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24
+            }
+          },
+          "depth": 10,
+          "child_count": 1
+        },
+        {
+          "element_id": 14,
+          "frame": {
+            "origin": {
+              "x": 8,
+              "y": 3
+            },
+            "size": {
+              "width": 144.71435546875,
+              "height": 18
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 788,
+              "height": 18
+            }
+          },
+          "depth": 11,
+          "child_count": 1
+        },
+        {
+          "element_id": 15,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 144.71435546875,
+              "height": 18
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 788,
+              "height": 18
+            }
+          },
+          "depth": 12,
+          "child_count": 0
+        },
+        {
+          "element_id": 16,
+          "frame": {
+            "origin": {
+              "x": 273.71435546875,
+              "y": 0.22265625
+            },
+            "size": {
+              "width": 315.54296875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 17,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 315.54296875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 1
+        },
+        {
+          "element_id": 18,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 315.54296875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24
+            }
+          },
+          "depth": 8,
+          "child_count": 1
+        },
+        {
+          "element_id": 19,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 315.54296875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24
+            }
+          },
+          "depth": 9,
+          "child_count": 1
+        },
+        {
+          "element_id": 20,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 315.54296875,
+              "height": 24
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24
+            }
+          },
+          "depth": 10,
+          "child_count": 1
+        },
+        {
+          "element_id": 21,
+          "frame": {
+            "origin": {
+              "x": 8,
+              "y": 3
+            },
+            "size": {
+              "width": 299.54296875,
+              "height": 18
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 788,
+              "height": 18
+            }
+          },
+          "depth": 11,
+          "child_count": 1
+        },
+        {
+          "element_id": 22,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 299.54296875,
+              "height": 18
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 788,
+              "height": 18
+            }
+          },
+          "depth": 12,
+          "child_count": 0
+        },
+        {
+          "element_id": 23,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 29.4453125
+            },
+            "size": {
+              "width": 804,
+              "height": 15.1328125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 15.1328125
+            },
+            "max": {
+              "width": 804,
+              "height": 15.1328125
+            }
+          },
+          "depth": 5,
+          "child_count": 1
+        },
+        {
+          "element_id": 24,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 15.1328125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 15.1328125
+            }
+          },
+          "depth": 6,
+          "child_count": 0
+        },
+        {
+          "element_id": 25,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 49.578125
+            },
+            "size": {
+              "width": 804,
+              "height": 1
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 604
+            }
+          },
+          "depth": 5,
+          "child_count": 0
+        },
+        {
+          "element_id": 26,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 55.578125
+            },
+            "size": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 24.4453125
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 5,
+          "child_count": 2
+        },
+        {
+          "element_id": 27,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 28,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 29,
+          "frame": {
+            "origin": {
+              "x": 170,
+              "y": 4.72265625
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 30,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 31,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 85.0234375
+            },
+            "size": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 24.4453125
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 5,
+          "child_count": 2
+        },
+        {
+          "element_id": 32,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 180,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 33,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 180,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 34,
+          "frame": {
+            "origin": {
+              "x": 190,
+              "y": 4.72265625
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 35,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 36,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 114.46875
+            },
+            "size": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 24.4453125
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 5,
+          "child_count": 2
+        },
+        {
+          "element_id": 37,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 38,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 39,
+          "frame": {
+            "origin": {
+              "x": 170,
+              "y": 4.72265625
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 40,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 41,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 143.9140625
+            },
+            "size": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 24.4453125
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 5,
+          "child_count": 2
+        },
+        {
+          "element_id": 42,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 43,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 44,
+          "frame": {
+            "origin": {
+              "x": 170,
+              "y": 4.72265625
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 45,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 46,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 173.359375
+            },
+            "size": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 24.4453125
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 5,
+          "child_count": 2
+        },
+        {
+          "element_id": 47,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 48,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 49,
+          "frame": {
+            "origin": {
+              "x": 170,
+              "y": 4.72265625
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 50,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 51,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 202.8046875
+            },
+            "size": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 24.4453125
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 5,
+          "child_count": 2
+        },
+        {
+          "element_id": 52,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 165,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 53,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 165,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 54,
+          "frame": {
+            "origin": {
+              "x": 175,
+              "y": 4.72265625
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 55,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 56,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 232.25
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 15
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 5,
+          "child_count": 1
+        },
+        {
+          "element_id": 57,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 6,
+          "child_count": 0
+        },
+        {
+          "element_id": 58,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 252.25
+            },
+            "size": {
+              "width": 804,
+              "height": 18.625
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 18.625
+            },
+            "max": {
+              "width": 804,
+              "height": 18.625
+            }
+          },
+          "depth": 5,
+          "child_count": 1
+        },
+        {
+          "element_id": 59,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 18.625
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 18.625
+            }
+          },
+          "depth": 6,
+          "child_count": 0
+        },
+        {
+          "element_id": 60,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 275.875
+            },
+            "size": {
+              "width": 804,
+              "height": 40
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 40
+            },
+            "max": {
+              "width": 804,
+              "height": 40
+            }
+          },
+          "depth": 5,
+          "child_count": 3
+        },
+        {
+          "element_id": 61,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 7.77734375
+            },
+            "size": {
+              "width": 202,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 40
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 62,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 202,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 40
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 63,
+          "frame": {
+            "origin": {
+              "x": 322,
+              "y": 12.43359375
+            },
+            "size": {
+              "width": 166,
+              "height": 15.1328125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 40
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 64,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 166,
+              "height": 15.1328125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 40
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 65,
+          "frame": {
+            "origin": {
+              "x": 608,
+              "y": 0
+            },
+            "size": {
+              "width": 196,
+              "height": 40
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 40
+            }
+          },
+          "depth": 6,
+          "child_count": 0
+        },
+        {
+          "element_id": 66,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 320.875
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 15
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 5,
+          "child_count": 1
+        },
+        {
+          "element_id": 67,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 15
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 68,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 69,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 340.875
+            },
+            "size": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 24.4453125
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 5,
+          "child_count": 2
+        },
+        {
+          "element_id": 70,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 363,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 71,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 363,
+              "height": 24.4453125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 72,
+          "frame": {
+            "origin": {
+              "x": 639,
+              "y": 4.65625
+            },
+            "size": {
+              "width": 165,
+              "height": 15.1328125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 73,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 165,
+              "height": 15.1328125
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 24.4453125
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 74,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 370.3203125
+            },
+            "size": {
+              "width": 804,
+              "height": 51
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 51
+            },
+            "max": {
+              "width": 804,
+              "height": 51
+            }
+          },
+          "depth": 5,
+          "child_count": 3
+        },
+        {
+          "element_id": 75,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 15
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 76,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 77,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 18
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 15
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 78,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        },
+        {
+          "element_id": 79,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 36
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 804,
+              "height": 15
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 6,
+          "child_count": 1
+        },
+        {
+          "element_id": 80,
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "constraints": {
+            "min": {
+              "width": 0,
+              "height": 0
+            },
+            "max": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 7,
+          "child_count": 0
+        }
+      ]
+    },
+    "render": {
+      "command_count": 60,
+      "text_count": 27,
+      "image_count": 0,
+      "clip_depth": 1,
+      "open_clip_depth": 0,
+      "layer_depth": 0,
+      "open_layer_depth": 0,
+      "filter_depth": 0,
+      "open_filter_depth": 0,
+      "path_count": 0,
+      "shader_count": 0,
+      "unbalanced_pop_count": 0
+    },
+    "semantics": {
+      "root_role": "Group",
+      "node_count": 29,
+      "focusable_count": 1,
+      "action_count": 2,
+      "max_depth": 2,
+      "selected_count": 0,
+      "checked_count": 0,
+      "expanded_count": 0,
+      "invalid_count": 0,
+      "required_count": 0,
+      "described_count": 0,
+      "nodes": [
+        {
+          "node_id": "29",
+          "role": "Group",
+          "label": "",
+          "value": "",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 1000,
+              "height": 740
+            }
+          },
+          "depth": 0,
+          "child_count": 28,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "1",
+          "role": "Text",
+          "label": "MoDesk",
+          "value": "MoDesk",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 68
+            },
+            "size": {
+              "width": 93,
+              "height": 24.4453125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "2",
+          "role": "Text",
+          "label": "Window intent: visible",
+          "value": "Window intent: visible",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 209,
+              "y": 71.22265625
+            },
+            "size": {
+              "width": 144.71435546875,
+              "height": 18
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "3",
+          "role": "Text",
+          "label": "Ctrl+Shift+D · tray Open/Quit · clipboard JSON",
+          "value": "Ctrl+Shift+D · tray Open/Quit · clipboard JSON",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 379.71435546875,
+              "y": 71.22265625
+            },
+            "size": {
+              "width": 299.54296875,
+              "height": 18
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "4",
+          "role": "Text",
+          "label": "Desktop-services evidence probe · MoUI 0.11.2 · poll 500 ms · history limit 16",
+          "value": "Desktop-services evidence probe · MoUI 0.11.2 · poll 500 ms · history limit 16",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 97.4453125
+            },
+            "size": {
+              "width": 804,
+              "height": 15.1328125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "5",
+          "role": "Separator",
+          "label": "",
+          "value": "",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 117.578125
+            },
+            "size": {
+              "width": 804,
+              "height": 1
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "6",
+          "role": "Text",
+          "label": "Tray",
+          "value": "Tray",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 123.578125
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "7",
+          "role": "Text",
+          "label": "Unavailable: unavailable: system tray is unavailable",
+          "value": "Unavailable: unavailable: system tray is unavailable",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 268,
+              "y": 128.30078125
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "8",
+          "role": "Text",
+          "label": "Global shortcut",
+          "value": "Global shortcut",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 153.0234375
+            },
+            "size": {
+              "width": 180,
+              "height": 24.4453125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "9",
+          "role": "Text",
+          "label": "Unavailable: unavailable: global shortcuts is unavailable",
+          "value": "Unavailable: unavailable: global shortcuts is unavailable",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 288,
+              "y": 157.74609375
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "10",
+          "role": "Text",
+          "label": "Clipboard",
+          "value": "Clipboard",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 182.46875
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "11",
+          "role": "Text",
+          "label": "Waiting for first clipboard poll",
+          "value": "Waiting for first clipboard poll",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 268,
+              "y": 187.19140625
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "12",
+          "role": "Text",
+          "label": "Notifications",
+          "value": "Notifications",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 211.9140625
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "13",
+          "role": "Text",
+          "label": "Idle",
+          "value": "Idle",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 268,
+              "y": 216.63671875
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "14",
+          "role": "Text",
+          "label": "History file",
+          "value": "History file",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 241.359375
+            },
+            "size": {
+              "width": 160,
+              "height": 24.4453125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "15",
+          "role": "Text",
+          "label": "Unavailable: unavailable: text file read is unavailable",
+          "value": "Unavailable: unavailable: text file read is unavailable",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 268,
+              "y": 246.08203125
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "16",
+          "role": "Text",
+          "label": "Event sources",
+          "value": "Event sources",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 270.8046875
+            },
+            "size": {
+              "width": 165,
+              "height": 24.4453125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "17",
+          "role": "Text",
+          "label": "tray=false shortcut=false notification=false timer=false",
+          "value": "tray=false shortcut=false notification=false timer=false",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 273,
+              "y": 275.52734375
+            },
+            "size": {
+              "width": 600,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "18",
+          "role": "Text",
+          "label": "Window control caps: minimize=false maximize=false fullscreen=false · show/unminimize=Unavailable · intent: Visible",
+          "value": "Window control caps: minimize=false maximize=false fullscreen=false · show/unminimize=Unavailable · intent: Visible",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 300.25
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "19",
+          "role": "Text",
+          "label": "History path: modesk-clipboard-history.json",
+          "value": "History path: modesk-clipboard-history.json",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 320.25
+            },
+            "size": {
+              "width": 804,
+              "height": 18.625
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "20",
+          "role": "Text",
+          "label": "Clipboard history",
+          "value": "Clipboard history",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 351.65234375
+            },
+            "size": {
+              "width": 202,
+              "height": 24.4453125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "21",
+          "role": "Text",
+          "label": "newest 3 · model limit 16",
+          "value": "newest 3 · model limit 16",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 420,
+              "y": 356.30859375
+            },
+            "size": {
+              "width": 166,
+              "height": 15.1328125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "22",
+          "role": "Button",
+          "label": "Poll clipboard now",
+          "value": "",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 706,
+              "y": 343.875
+            },
+            "size": {
+              "width": 196,
+              "height": 40
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 2,
+          "focusable": true,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "23",
+          "role": "Text",
+          "label": "No clipboard entries yet. Copy text in another app; the timer polls it into JSON history.",
+          "value": "No clipboard entries yet. Copy text in another app; the timer polls it into JSON history.",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 388.875
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "24",
+          "role": "Text",
+          "label": "Recent desktop-service events",
+          "value": "Recent desktop-service events",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 408.875
+            },
+            "size": {
+              "width": 363,
+              "height": 24.4453125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "25",
+          "role": "Text",
+          "label": "newest 5 · model max 14",
+          "value": "newest 5 · model max 14",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 737,
+              "y": 413.53125
+            },
+            "size": {
+              "width": 165,
+              "height": 15.1328125
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "26",
+          "role": "Text",
+          "label": "• history read unavailable: unavailable - text file read is unavailable",
+          "value": "• history read unavailable: unavailable - text file read is unavailable",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 438.3203125
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "27",
+          "role": "Text",
+          "label": "• global shortcut unavailable: unavailable - global shortcuts is unavailable",
+          "value": "• global shortcut unavailable: unavailable - global shortcuts is unavailable",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 456.3203125
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        },
+        {
+          "node_id": "28",
+          "role": "Text",
+          "label": "• tray.set unavailable: unavailable - system tray is unavailable",
+          "value": "• tray.set unavailable: unavailable - system tray is unavailable",
+          "description": "",
+          "frame": {
+            "origin": {
+              "x": 98,
+              "y": 474.3203125
+            },
+            "size": {
+              "width": 804,
+              "height": 15
+            }
+          },
+          "depth": 1,
+          "child_count": 0,
+          "action_count": 0,
+          "focusable": false,
+          "selected": false,
+          "checked": false,
+          "expanded": false,
+          "disabled": false
+        }
+      ]
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "runtime.frame.full_damage",
+      "severity": "Info",
+      "domain": "Runtime",
+      "message": "full-surface frame damage: damage accumulated across paint passes",
+      "source": "runtime",
+      "frame": "1",
+      "detail": "build=1 paint_pass=2 damage=full"
+    }
+  ]
+}
+
+--- exit code ---
+0

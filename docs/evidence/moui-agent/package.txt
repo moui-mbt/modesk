@@ -1,0 +1,22 @@
+--- command ---
+LIBRARY_PATH=/home/chuang/.local/lib moui package --project-root /home/chuang/Code/modesk --json
+--- timestamp ---
+2026-12-24T12:32:46+08:00
+--- output ---
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "package",
+  "projectRoot": "/home/chuang/Code/modesk",
+  "id": "modesk_spike",
+  "module": "moui-mbt/modesk",
+  "title": "MoDesk",
+  "mouiVersion": "0.11.2",
+  "platforms": [
+    "web",
+    "linux"
+  ]
+}
+
+--- exit code ---
+0

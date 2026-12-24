@@ -1,0 +1,27 @@
+moui windowing backend: x11 (MOUI_LINUX_WINDOWING)
+MODESK_TRACE init tray=MoDesk actions=Open,Quit shortcut=Ctrl+Shift+D history_path=/tmp/modesk-evidence-history.json poll_ms=250 history_limit=8 tray_events=true shortcut_events=true notification_events=true timer=true
+MODESK_RESULT tray_set outcome=Success
+MODESK_RESULT shortcut_register outcome=Rejected reason=global shortcut registration failed
+MODESK_RESULT history_load outcome=Success items=5 path=/tmp/modesk-evidence-history.json
+MODESK_EVENT clipboard_read changed=true sequence=1 item_chars=42 history_count=5
+MODESK_TRACE notification_request id=modesk-clipboard-1 reason=clipboard-changed action=open
+MODESK_RESULT history_persist outcome=Success items=5 path=/tmp/modesk-evidence-history.json
+MODESK_RESULT notification_send outcome=Success id=modesk-clipboard-1
+Linux renderer route: presenter_route=skia-raster; surface_route=raster; surface_gpu=false; gpu_context=none; present_kind=cpu-pixel-frame; dimensions=1000x740
+MODESK_EVENT clipboard_read changed=true sequence=2 item_chars=44 history_count=6
+MODESK_TRACE notification_request id=modesk-clipboard-2 reason=clipboard-changed action=open
+MODESK_RESULT history_persist outcome=Success items=6 path=/tmp/modesk-evidence-history.json
+MODESK_RESULT notification_send outcome=Success id=modesk-clipboard-2
+MODESK_EVENT notification id=modesk-clipboard-2 kind=Opened
+MODESK_LIMIT window_show reason=notification Opened minimize_cap=true restore_only=true detail=WindowControlSource has no show/unminimize intent; restore clears maximize/fullscreen only
+MODESK_EVENT notification id=modesk-clipboard-2 kind=Dismissed
+MODESK_TRACE clipboard_write source=history item_chars=42
+MODESK_RESULT clipboard_write outcome=Success item_chars=42
+MODESK_EVENT notification id=modesk-clipboard-1 kind=Opened
+MODESK_LIMIT window_show reason=notification Opened minimize_cap=true restore_only=true detail=WindowControlSource has no show/unminimize intent; restore clears maximize/fullscreen only
+MODESK_EVENT notification id=modesk-clipboard-1 kind=Dismissed
+MODESK_EVENT tray id=modesk-tray kind=MenuOpened
+MODESK_EVENT tray id=modesk-tray kind=Action action=open
+MODESK_LIMIT window_show reason=tray Action open minimize_cap=true restore_only=true detail=WindowControlSource has no show/unminimize intent; restore clears maximize/fullscreen only
+MODESK_EVENT tray id=modesk-tray kind=Action action=quit
+MODESK_TRACE tray_quit id=modesk-tray action=quit

@@ -1,0 +1,85 @@
+--- command ---
+moui doctor --project-root /home/chuang/Code/modesk --json
+--- timestamp ---
+2026-12-24T12:17:13+08:00
+--- output ---
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "host": "linux",
+  "projectRoot": "/home/chuang/Code/modesk",
+  "platforms": [
+    "web",
+    "linux"
+  ],
+  "checks": [
+    {
+      "id": "moonbit",
+      "status": "pass",
+      "required": true,
+      "summary": "MoonBit CLI is available",
+      "detail": "/home/chuang/.moon/bin/moon",
+      "remediation": ""
+    },
+    {
+      "id": "skia",
+      "status": "pass",
+      "required": true,
+      "summary": "MoUI Skia package is available",
+      "detail": "/home/chuang/Code/modesk/.mooncakes/wzzc-dev/moui_skia",
+      "remediation": ""
+    },
+    {
+      "id": "msvc",
+      "status": "skip",
+      "required": false,
+      "summary": "MSVC is not required by the selected platforms",
+      "detail": "",
+      "remediation": ""
+    },
+    {
+      "id": "web",
+      "status": "pass",
+      "required": true,
+      "summary": "Node.js is available for web build hooks and the dev runner",
+      "detail": "/home/chuang/.nvm/versions/node/v26.13.0/bin/node",
+      "remediation": ""
+    },
+    {
+      "id": "wayland",
+      "status": "warn",
+      "required": true,
+      "summary": "Wayland build tools are available, but no active Wayland display is set",
+      "detail": "/usr/bin/wayland-scanner | /usr/bin/pkg-config | packages=wayland-client,wayland-cursor,wayland-protocols",
+      "remediation": "Set WAYLAND_DISPLAY when running native window smoke tests."
+    },
+    {
+      "id": "android",
+      "status": "skip",
+      "required": false,
+      "summary": "Android is not required by the selected platforms",
+      "detail": "",
+      "remediation": ""
+    },
+    {
+      "id": "xcode",
+      "status": "skip",
+      "required": false,
+      "summary": "Xcode is not required by the selected platforms",
+      "detail": "",
+      "remediation": ""
+    },
+    {
+      "id": "harmonyos",
+      "status": "skip",
+      "required": false,
+      "summary": "HarmonyOS is not required by the selected platforms",
+      "detail": "",
+      "remediation": ""
+    }
+  ],
+  "evidence": [],
+  "fixes": []
+}
+--- exit code ---
+0

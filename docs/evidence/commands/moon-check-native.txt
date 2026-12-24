@@ -1,0 +1,9 @@
+--- command ---
+moon check --target native
+--- timestamp ---
+2026-12-24T12:18:26+08:00
+--- output ---
+Finished. moon: ran 5 tasks, now up to date
+
+--- exit code ---
+0

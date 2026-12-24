@@ -1,0 +1,105 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moui-mbt/modesk/app"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "wzzc-dev/moui/core",
+  "wzzc-dev/moui/services",
+}
+
+// Values
+pub const HISTORY_DEFAULT_LIMIT : Int32 = 16
+
+pub const HISTORY_MAX_LIMIT : Int32 = 64
+
+pub const HISTORY_SCHEMA_VERSION : Int32 = 1
+
+pub const NOTIFICATION_ACTION_OPEN : String = "open"
+
+pub const SHORTCUT_ID : String = "modesk-toggle"
+
+pub const TRAY_ITEM_ID : String = "modesk-tray"
+
+pub fn clamp_history_limit(Int32) -> Int32
+
+pub fn decode_history(String) -> ClipboardHistorySnapshot?
+
+pub fn encode_history(Array[String]) -> String
+
+pub fn history_add(Array[String], String, Int32) -> Array[String]
+
+pub fn history_merge(Array[String], Array[String], Int32) -> Array[String]
+
+pub fn preview_text(String, Int32) -> String
+
+pub fn program(environment? : @services.AppEnvironment, config? : Config, controls? : @services.WindowControlSource, quit? : () -> Unit) -> @core.Program[Model, Msg]
+
+pub fn update_program(Model, Msg, @services.AppServices, @services.WindowControlSource, () -> Unit) -> (Model, @core.Effect[Msg])
+
+pub fn view(Model, @services.WindowControlSource) -> @core.View[Msg]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ClipboardHistorySnapshot {
+  schema_version : Int32
+  entries : Array[String]
+}
+pub fn ClipboardHistorySnapshot::equal(Self, Self) -> Bool
+pub fn ClipboardHistorySnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn ClipboardHistorySnapshot::not_equal(Self, Self) -> Bool
+pub fn ClipboardHistorySnapshot::to_json(Self) -> @json.Json
+pub fn ClipboardHistorySnapshot::to_repr(Self) -> @debug.Repr
+
+pub struct Config {
+  history_path : String
+  poll_ms : Double
+  history_limit : Int32
+}
+pub fn Config::new(history_path? : String, poll_ms? : Double, history_limit? : Int32) -> Self
+
+pub(all) struct Model {
+  visible : Bool
+  window_status : String
+  tray_status : String
+  shortcut_status : String
+  clipboard_status : String
+  notification_status : String
+  persistence_status : String
+  history : Array[String]
+  event_log : Array[String]
+  sequence : Int32
+  last_clipboard_text : String
+  clipboard_read_in_flight : Bool
+  last_clipboard_error : String
+  history_loaded : Bool
+  history_path : String
+  poll_ms : Double
+  history_limit : Int32
+  tray_events_available : Bool
+  shortcut_events_available : Bool
+  notification_events_available : Bool
+  timer_available : Bool
+}
+pub fn Model::new(config? : Config) -> Self
+
+pub(all) enum Msg {
+  PollClipboard
+  TraySetCompleted(@services.ServiceTaskResult[Unit])
+  ShortcutRegisterCompleted(@services.ServiceTaskResult[@services.GlobalShortcutRegistrationOutcome])
+  HistoryLoaded(@services.ServiceTaskResult[String])
+  ClipboardReadCompleted(@services.ServiceTaskResult[String])
+  HistoryPersistCompleted(@services.ServiceTaskResult[Unit])
+  ClipboardWriteRequested(String)
+  ClipboardWriteCompleted(String, @services.ServiceTaskResult[Unit])
+  NotificationCompleted(String, @services.ServiceTaskResult[Unit])
+  TrayEventReceived(@services.TrayEvent)
+  GlobalShortcutEventReceived(@services.GlobalShortcutEvent)
+  NotificationEventReceived(@services.NotificationEvent)
+}
+
+// Type aliases
+
+// Traits

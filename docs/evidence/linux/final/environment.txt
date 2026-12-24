@@ -1,0 +1,59 @@
+--- timestamp ---
+2026-12-24T12:24:37+08:00
+--- host ---
+ubunutu2404
+Ubuntu 24.04.3 LTS
+Linux 6.8.0-147-generic
+DISPLAY=:20 (Xvnc)
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+Screen 0: minimum 32 x 32, current 1280 x 800, maximum 32768 x 32768
+VNC-0 connected 1280x800+0+0 0mm x 0mm
+   1280x800      60.00*+
+   1920x1200     60.00
+   1920x1080     60.00
+   1600x1200     60.00
+   1680x1050     60.00
+   1400x1050     60.00
+   1360x768      60.00
+   1280x1024     60.00
+--- desktop processes ---
+ 815604 2057709 SN   Xvnc :20 -geometry 1280x800 -depth 24 -rfbport 5900 -rfbauth /home/chuang/.vnc/passwd -localhost no
+ 817769 2057709 SNl  xfce4-session
+ 817868  817769 SNl  xfwm4
+ 818139  817769 SNl  xfce4-panel
+3722606 3722579 Sl+  dunst -conf /home/chuang/Code/modesk/docs/evidence/linux/dunstrc -verbosity info
+3722608 3722579 S+   tee -a docs/evidence/linux/dunst-long.log
+--- tool versions ---
+xfce4-panel 4.18.4 (Xfce 4.18)
+
+Copyright (c) 2004-2023
+	The Xfce development team. All rights reserved.
+
+Please report bugs to <https://gitlab.xfce.org/xfce/xfce4-panel/-/issues>.
+Dunst - A customizable and lightweight notification-daemon 1.9.2 (2023-04-20)
+xclip version 0.13
+Copyright (C) 2001-2008 Kim Saunders et al.
+Distributed under the terms of the GNU GPL
+/home/chuang/.moon/bin/moui
+moui 0.11.2
+default moui dependency: wzzc-dev/moui@0.11.2
+(CLI version and dependency version are independent)
+moon 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moon
+moonc v1.0.0-rc1+3c0520448 (2026-11-26) ~/.moon/bin/moonc
+moonrun 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moonrun
+gh version 2.45.0 (2025-07-18 Ubuntu 2.45.0-1ubuntu0.3)
+https://github.com/cli/cli/releases/tag/v2.45.0
+--- MoUI checkout ---
+ea3fd50fd2d7c7f06c8ed5c6a0248e01f0791a45
+## main...origin/main
+--- Vulkan link shim ---
+lrwxrwxrwx 1 chuang chuang 40 Dec 23 09:49 /home/chuang/.local/lib/libvulkan.so -> /usr/lib/x86_64-linux-gnu/libvulkan.so.1
+lrwxrwxrwx 1 root   root   20 Apr  9  2024 /usr/lib/x86_64-linux-gnu/libvulkan.so.1 -> libvulkan.so.1.3.275
+--- desktop portal names ---
+org.freedesktop.impl.portal.PermissionStore   433966 xdg-permission- chuang :1.14         user@1000.service   -       -
+org.freedesktop.impl.portal.Secret                 - -               -      (activatable) -                   -       -
+org.freedesktop.impl.portal.desktop.gnome          - -               -      (activatable) -                   -       -
+org.freedesktop.impl.portal.desktop.gtk            - -               -      (activatable) -                   -       -
+org.freedesktop.portal.Desktop                     - -               -      (activatable) -                   -       -
+org.freedesktop.portal.Documents              433934 xdg-document-po chuang :1.13         user@1000.service   -       -
+org.freedesktop.portal.IBus                        - -               -      (activatable) -                   -       -

@@ -1,0 +1,102 @@
+--- command ---
+LIBRARY_PATH=/home/chuang/.local/lib moui agent validate /home/chuang/Code/modesk --platform linux --checks doctor,build,test --json
+--- timestamp ---
+2026-12-24T12:19:55+08:00
+--- output ---
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "tool": "agent.validate",
+  "toolVersion": "0.11.2",
+  "project": {
+    "root": "/home/chuang/Code/modesk",
+    "module": "moui-mbt/modesk",
+    "app": "app"
+  },
+  "checks": [
+    {
+      "id": "doctor/moonbit",
+      "status": "pass",
+      "required": true,
+      "summary": "MoonBit CLI is available",
+      "detail": "/home/chuang/.moon/bin/moon",
+      "remediation": ""
+    },
+    {
+      "id": "doctor/skia",
+      "status": "pass",
+      "required": true,
+      "summary": "MoUI Skia package is available",
+      "detail": "/home/chuang/Code/modesk/.mooncakes/wzzc-dev/moui_skia",
+      "remediation": ""
+    },
+    {
+      "id": "doctor/msvc",
+      "status": "skipped",
+      "required": false,
+      "summary": "MSVC is not required by the selected platforms",
+      "detail": "",
+      "remediation": ""
+    },
+    {
+      "id": "doctor/web",
+      "status": "skipped",
+      "required": false,
+      "summary": "Web is not required by the selected platforms",
+      "detail": "",
+      "remediation": ""
+    },
+    {
+      "id": "doctor/wayland",
+      "status": "warn",
+      "required": true,
+      "summary": "Wayland build tools are available, but no active Wayland display is set",
+      "detail": "/usr/bin/wayland-scanner | /usr/bin/pkg-config | packages=wayland-client,wayland-cursor,wayland-protocols",
+      "remediation": "Set WAYLAND_DISPLAY when running native window smoke tests."
+    },
+    {
+      "id": "doctor/android",
+      "status": "skipped",
+      "required": false,
+      "summary": "Android is not required by the selected platforms",
+      "detail": "",
+      "remediation": ""
+    },
+    {
+      "id": "doctor/xcode",
+      "status": "skipped",
+      "required": false,
+      "summary": "Xcode is not required by the selected platforms",
+      "detail": "",
+      "remediation": ""
+    },
+    {
+      "id": "doctor/harmonyos",
+      "status": "skipped",
+      "required": false,
+      "summary": "HarmonyOS is not required by the selected platforms",
+      "detail": "",
+      "remediation": ""
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "required": true,
+      "summary": "moon check --target native",
+      "detail": "",
+      "remediation": ""
+    },
+    {
+      "id": "test",
+      "status": "pass",
+      "required": true,
+      "summary": "moon test app --target native",
+      "detail": "MODESK_EVENT clipboard_read changed=true sequence=1 item_chars=5 history_count=1\nMODESK_TRACE notification_request id=modesk-clipboard-1 reason=clipboard-changed action=open\nMODESK_RESULT history_persist outcome=Success items=1 path=history.json\nMODESK_RESULT notification_send outcome=Success id=modesk-clipboard-1\nMODESK_TRACE clipboard_write source=history item_chars=4\nMODESK_RESULT clipboard_write outcome=Success item_chars=4\nMODESK_EVENT tray id=modesk-tray kind=Activated\nMODESK_LIMIT window_show reason=tray Activated minimize_cap=true restore_only=true detail=WindowControlSource has no show/unminimize intent; restore clears maximize/fullscreen only\nMODESK_EVENT tray id=modesk-tray kind=Action action=quit\nMODESK_TRACE tray_quit id=modesk-tray action=quit\nMODESK_RESULT tray_set outcome=Success\nMODESK_RESULT tray_set outcome=Failure code=unavailable message=no tray host\nMODESK_EVENT global_shortcut id=modesk-toggle shortcut=Ctrl+Shift+D\nMODESK_TRACE window_hide reason=global shortcut Ctrl+Shift+D minimize_queued=true\nMODESK_EVENT global_shortcut id=modesk-toggle shortcut=Ctrl+Shift+D\nMODESK_LIMIT window_show reason=global shortcut Ctrl+Shift+D minimize_cap=true restore_only=true detail=WindowControlSource has no show/unminimize intent; restore clears maximize/fullscreen only\nMODESK_RESULT shortcut_register outcome=Failure code=unavailable message=portal GlobalShortcuts is absent\nMODESK_RESULT shortcut_register outcome=Rejected reason=key is not valid\nMODESK_EVENT notification id=modesk-clipboard-1 kind=Action action=open\nMODESK_LIMIT window_show reason=notification Action action=open minimize_cap=false restore_only=false detail=WindowControlSource has no show/unminimize intent; restore clears maximize/fullscreen only\nMODESK_EVENT notification id=modesk-clipboard-1 kind=Dismissed\nMODESK_UNAVAILABLE clipboard_read code=unavailable message=X11 clipboard absent\nTotal tests: 12, passed: 12, failed: 0.",
+      "remediation": ""
+    }
+  ],
+  "diagnostics": []
+}
+
+--- exit code ---
+0

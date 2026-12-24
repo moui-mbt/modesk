@@ -1,0 +1,120 @@
+--- command ---
+moui --version
+--- timestamp ---
+2026-12-24T12:17:04+08:00
+--- output ---
+moui 0.11.2
+default moui dependency: wzzc-dev/moui@0.11.2
+(CLI version and dependency version are independent)
+--- command ---
+moui agent capabilities --json
+--- output ---
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "tool": "agent.capabilities",
+  "toolVersion": "0.11.2",
+  "schemaVersions": [
+    1
+  ],
+  "commands": [
+    {
+      "name": "agent.capabilities",
+      "mode": "read-only",
+      "schemaVersion": 1
+    },
+    {
+      "name": "agent.inspect",
+      "mode": "read-only",
+      "schemaVersion": 1
+    },
+    {
+      "name": "agent.describe",
+      "mode": "read-only",
+      "schemaVersion": 1
+    },
+    {
+      "name": "agent.validate",
+      "mode": "read-only",
+      "schemaVersion": 1
+    },
+    {
+      "name": "agent.test",
+      "mode": "read-only",
+      "schemaVersion": 1
+    },
+    {
+      "name": "agent.drive",
+      "mode": "write",
+      "schemaVersion": 1
+    },
+    {
+      "name": "agent.screenshot",
+      "mode": "write",
+      "schemaVersion": 1
+    },
+    {
+      "name": "agent.init",
+      "mode": "write",
+      "schemaVersion": 1
+    }
+  ],
+  "features": {
+    "inspectModes": [
+      "shot",
+      "inspect"
+    ],
+    "inspectFilters": [
+      "only",
+      "compact",
+      "node"
+    ],
+    "validateChecks": [
+      "doctor",
+      "build",
+      "test",
+      "verify"
+    ],
+    "renderers": [
+      "skia",
+      "sun"
+    ],
+    "schemes": [
+      "light",
+      "dark",
+      "system"
+    ],
+    "describe": true,
+    "screenshotBaseline": true,
+    "drive": true,
+    "driveTargets": [
+      "semanticId",
+      "nodeId",
+      "label"
+    ],
+    "driveAssertions": [
+      "contains",
+      "notContains",
+      "present",
+      "absent",
+      "focused"
+    ]
+  },
+  "errorCodes": [
+    "invalid_arguments",
+    "project_not_found",
+    "project_exists",
+    "moon_mod_missing",
+    "app_package_missing",
+    "program_missing",
+    "renderer_dependency_missing",
+    "toolchain_missing",
+    "build_failed",
+    "test_failed",
+    "inspect_failed",
+    "screenshot_failed",
+    "baseline_mismatch",
+    "drive_failed",
+    "internal_error"
+  ]
+}

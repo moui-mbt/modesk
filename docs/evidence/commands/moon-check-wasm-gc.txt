@@ -1,0 +1,9 @@
+--- command ---
+moon check --target wasm-gc
+--- timestamp ---
+2026-12-24T12:22:09+08:00
+--- output ---
+Finished. moon: ran 4 tasks, now up to date
+
+--- exit code ---
+0

@@ -1,0 +1,786 @@
+--- command ---
+LIBRARY_PATH=/home/chuang/.local/lib moui agent describe /home/chuang/Code/modesk --width 1000 --height 740 --scale 1 --json
+--- timestamp ---
+2026-12-24T12:18:56+08:00
+--- output ---
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "tool": "agent.describe",
+  "toolVersion": "0.11.2",
+  "project": {
+    "root": "/home/chuang/Code/modesk",
+    "module": "moui-mbt/modesk",
+    "app": "app"
+  },
+  "nodes": [
+    {
+      "node_id": "29",
+      "role": "Group",
+      "label": "",
+      "value": "",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 1000,
+          "height": 740
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 0,
+      "targetable": false
+    },
+    {
+      "node_id": "1",
+      "role": "Text",
+      "label": "MoDesk",
+      "value": "MoDesk",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 68
+        },
+        "size": {
+          "width": 93,
+          "height": 24.4453125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "2",
+      "role": "Text",
+      "label": "Window intent: visible",
+      "value": "Window intent: visible",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 209,
+          "y": 71.22265625
+        },
+        "size": {
+          "width": 144.71435546875,
+          "height": 18
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "3",
+      "role": "Text",
+      "label": "Ctrl+Shift+D · tray Open/Quit · clipboard JSON",
+      "value": "Ctrl+Shift+D · tray Open/Quit · clipboard JSON",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 379.71435546875,
+          "y": 71.22265625
+        },
+        "size": {
+          "width": 299.54296875,
+          "height": 18
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "4",
+      "role": "Text",
+      "label": "Desktop-services evidence probe · MoUI 0.11.2 · poll 500 ms · history limit 16",
+      "value": "Desktop-services evidence probe · MoUI 0.11.2 · poll 500 ms · history limit 16",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 97.4453125
+        },
+        "size": {
+          "width": 804,
+          "height": 15.1328125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "5",
+      "role": "Separator",
+      "label": "",
+      "value": "",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 117.578125
+        },
+        "size": {
+          "width": 804,
+          "height": 1
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "6",
+      "role": "Text",
+      "label": "Tray",
+      "value": "Tray",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 123.578125
+        },
+        "size": {
+          "width": 160,
+          "height": 24.4453125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "7",
+      "role": "Text",
+      "label": "Unavailable: unavailable: system tray is unavailable",
+      "value": "Unavailable: unavailable: system tray is unavailable",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 268,
+          "y": 128.30078125
+        },
+        "size": {
+          "width": 600,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "8",
+      "role": "Text",
+      "label": "Global shortcut",
+      "value": "Global shortcut",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 153.0234375
+        },
+        "size": {
+          "width": 180,
+          "height": 24.4453125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "9",
+      "role": "Text",
+      "label": "Unavailable: unavailable: global shortcuts is unavailable",
+      "value": "Unavailable: unavailable: global shortcuts is unavailable",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 288,
+          "y": 157.74609375
+        },
+        "size": {
+          "width": 600,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "10",
+      "role": "Text",
+      "label": "Clipboard",
+      "value": "Clipboard",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 182.46875
+        },
+        "size": {
+          "width": 160,
+          "height": 24.4453125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "11",
+      "role": "Text",
+      "label": "Waiting for first clipboard poll",
+      "value": "Waiting for first clipboard poll",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 268,
+          "y": 187.19140625
+        },
+        "size": {
+          "width": 600,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "12",
+      "role": "Text",
+      "label": "Notifications",
+      "value": "Notifications",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 211.9140625
+        },
+        "size": {
+          "width": 160,
+          "height": 24.4453125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "13",
+      "role": "Text",
+      "label": "Idle",
+      "value": "Idle",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 268,
+          "y": 216.63671875
+        },
+        "size": {
+          "width": 600,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "14",
+      "role": "Text",
+      "label": "History file",
+      "value": "History file",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 241.359375
+        },
+        "size": {
+          "width": 160,
+          "height": 24.4453125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "15",
+      "role": "Text",
+      "label": "Unavailable: unavailable: text file read is unavailable",
+      "value": "Unavailable: unavailable: text file read is unavailable",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 268,
+          "y": 246.08203125
+        },
+        "size": {
+          "width": 600,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "16",
+      "role": "Text",
+      "label": "Event sources",
+      "value": "Event sources",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 270.8046875
+        },
+        "size": {
+          "width": 165,
+          "height": 24.4453125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "17",
+      "role": "Text",
+      "label": "tray=false shortcut=false notification=false timer=false",
+      "value": "tray=false shortcut=false notification=false timer=false",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 273,
+          "y": 275.52734375
+        },
+        "size": {
+          "width": 600,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "18",
+      "role": "Text",
+      "label": "Window control caps: minimize=false maximize=false fullscreen=false · show/unminimize=Unavailable · intent: Visible",
+      "value": "Window control caps: minimize=false maximize=false fullscreen=false · show/unminimize=Unavailable · intent: Visible",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 300.25
+        },
+        "size": {
+          "width": 804,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "19",
+      "role": "Text",
+      "label": "History path: modesk-clipboard-history.json",
+      "value": "History path: modesk-clipboard-history.json",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 320.25
+        },
+        "size": {
+          "width": 804,
+          "height": 18.625
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "20",
+      "role": "Text",
+      "label": "Clipboard history",
+      "value": "Clipboard history",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 351.65234375
+        },
+        "size": {
+          "width": 202,
+          "height": 24.4453125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "21",
+      "role": "Text",
+      "label": "newest 3 · model limit 16",
+      "value": "newest 3 · model limit 16",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 420,
+          "y": 356.30859375
+        },
+        "size": {
+          "width": 166,
+          "height": 15.1328125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "22",
+      "role": "Button",
+      "label": "Poll clipboard now",
+      "value": "",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 706,
+          "y": 343.875
+        },
+        "size": {
+          "width": 196,
+          "height": 40
+        }
+      },
+      "action_count": 2,
+      "focusable": true,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": true
+    },
+    {
+      "node_id": "23",
+      "role": "Text",
+      "label": "No clipboard entries yet. Copy text in another app; the timer polls it into JSON history.",
+      "value": "No clipboard entries yet. Copy text in another app; the timer polls it into JSON history.",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 388.875
+        },
+        "size": {
+          "width": 804,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "24",
+      "role": "Text",
+      "label": "Recent desktop-service events",
+      "value": "Recent desktop-service events",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 408.875
+        },
+        "size": {
+          "width": 363,
+          "height": 24.4453125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "25",
+      "role": "Text",
+      "label": "newest 5 · model max 14",
+      "value": "newest 5 · model max 14",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 737,
+          "y": 413.53125
+        },
+        "size": {
+          "width": 165,
+          "height": 15.1328125
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "26",
+      "role": "Text",
+      "label": "• history read unavailable: unavailable - text file read is unavailable",
+      "value": "• history read unavailable: unavailable - text file read is unavailable",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 438.3203125
+        },
+        "size": {
+          "width": 804,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "27",
+      "role": "Text",
+      "label": "• global shortcut unavailable: unavailable - global shortcuts is unavailable",
+      "value": "• global shortcut unavailable: unavailable - global shortcuts is unavailable",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 456.3203125
+        },
+        "size": {
+          "width": 804,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    },
+    {
+      "node_id": "28",
+      "role": "Text",
+      "label": "• tray.set unavailable: unavailable - system tray is unavailable",
+      "value": "• tray.set unavailable: unavailable - system tray is unavailable",
+      "description": "",
+      "frame": {
+        "origin": {
+          "x": 98,
+          "y": 474.3203125
+        },
+        "size": {
+          "width": 804,
+          "height": 15
+        }
+      },
+      "action_count": 0,
+      "focusable": false,
+      "disabled": false,
+      "selected": false,
+      "checked": false,
+      "expanded": false,
+      "depth": 1,
+      "targetable": false
+    }
+  ],
+  "targets": [
+    {
+      "address": {
+        "label": "Poll clipboard now"
+      },
+      "nodeId": "22",
+      "semanticId": null,
+      "role": "Button",
+      "label": "Poll clipboard now",
+      "actionCount": 2,
+      "focusable": true
+    }
+  ],
+  "summary": {
+    "root_role": "Group",
+    "node_count": 29,
+    "focusable_count": 1,
+    "action_count": 2,
+    "max_depth": 2,
+    "selected_count": 0,
+    "checked_count": 0,
+    "expanded_count": 0,
+    "invalid_count": 0,
+    "required_count": 0,
+    "described_count": 0,
+    "returnedNodes": 29,
+    "targets": 1,
+    "truncated": false
+  },
+  "diagnostics": [
+    {
+      "code": "runtime.frame.full_damage",
+      "severity": "Info",
+      "domain": "Runtime",
+      "message": "full-surface frame damage: damage accumulated across paint passes",
+      "source": "runtime",
+      "frame": "1",
+      "detail": "build=1 paint_pass=2 damage=full"
+    }
+  ]
+}
+
+--- exit code ---
+0

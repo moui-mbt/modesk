@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "modesk_spike",
+  "title": "MoDesk",
+  "module": "moui-mbt/modesk",
+  "mouiVersion": "0.11.2",
+  "renderer": "skia",
+  "platforms": [
+    "web",
+    "linux"
+  ],
+  "fileAssociations": [],
+  "urlSchemes": []
+}

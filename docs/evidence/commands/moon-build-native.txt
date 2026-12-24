@@ -1,0 +1,13 @@
+--- command ---
+moon build --target native
+--- environment ---
+LIBRARY_PATH=
+--- timestamp ---
+2026-12-24T12:21:52+08:00
+--- output ---
+Finished. moon: ran 65 tasks, now up to date
+Artifacts:
+  moui-mbt/modesk/linux_skia  native  /home/chuang/Code/modesk/_build/native/debug/build/linux_skia/linux_skia.exe
+
+--- exit code ---
+0

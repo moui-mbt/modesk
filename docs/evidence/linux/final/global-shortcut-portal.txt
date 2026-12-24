@@ -1,0 +1,10 @@
+--- portal bus names ---
+org.freedesktop.impl.portal.PermissionStore   433966 xdg-permission- chuang :1.14         user@1000.service   -       -
+org.freedesktop.impl.portal.Secret                 - -               -      (activatable) -                   -       -
+org.freedesktop.impl.portal.desktop.gnome          - -               -      (activatable) -                   -       -
+org.freedesktop.impl.portal.desktop.gtk            - -               -      (activatable) -                   -       -
+org.freedesktop.portal.Desktop                     - -               -      (activatable) -                   -       -
+org.freedesktop.portal.Documents              433934 xdg-document-po chuang :1.13         user@1000.service   -       -
+org.freedesktop.portal.IBus                        - -               -      (activatable) -                   -       -
+--- portal activation probe (5s timeout) ---
+exit=124

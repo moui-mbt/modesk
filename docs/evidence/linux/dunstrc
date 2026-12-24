@@ -1,0 +1,16 @@
+[global]
+    font = Monospace 10
+    width = 360
+    height = 140
+    origin = top-right
+    offset = 8x8
+    timeout = 120
+
+[urgency_low]
+    timeout = 120
+
+[urgency_normal]
+    timeout = 120
+
+[urgency_critical]
+    timeout = 120

@@ -1,0 +1,6 @@
+--- direct dbusmenu Event id 1 (Open) ---
+(uint32 508742555,)
+--- direct dbusmenu EventGroup id 2 (Quit) ---
+Error: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: No such method “EventGroup”
+--- direct dbusmenu Event id 2 (Quit) ---
+(uint32 508768573,)

@@ -1,0 +1,11 @@
+--- command ---
+moon build web_wasm --target wasm-gc
+--- timestamp ---
+2026-12-24T12:22:09+08:00
+--- output ---
+Finished. moon: ran 59 tasks, now up to date
+Artifacts:
+  moui-mbt/modesk/web_wasm  wasm-gc  /home/chuang/Code/modesk/_build/wasm-gc/debug/build/web_wasm/web_wasm.wasm
+
+--- exit code ---
+0

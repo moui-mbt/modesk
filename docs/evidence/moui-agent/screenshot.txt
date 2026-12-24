@@ -1,0 +1,27 @@
+--- command ---
+LIBRARY_PATH=/home/chuang/.local/lib moui agent screenshot /home/chuang/Code/modesk --out docs/evidence/moui-agent/agent-screenshot.png --width 1000 --height 740 --scale 1 --json
+--- timestamp ---
+2026-12-24T12:19:31+08:00
+--- output ---
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "tool": "agent.screenshot",
+  "toolVersion": "0.11.2",
+  "project": {
+    "root": "/home/chuang/Code/modesk",
+    "module": "moui-mbt/modesk",
+    "app": "app"
+  },
+  "artifact": {
+    "path": "/home/chuang/Code/modesk/docs/evidence/moui-agent/agent-screenshot.png",
+    "width": 1000,
+    "height": 740,
+    "renderer": "skia",
+    "scheme": "light"
+  },
+  "diagnostics": []
+}
+
+--- exit code ---
+0
