@@ -26,8 +26,8 @@ with the timer poll retained as fallback.
 | Capability | Windows real-machine result | Method / independent observation | Evidence |
 | --- | --- | --- | --- |
 | Tray | **unavailable** | `tray.set` fails at runtime: `MODESK_RESULT tray_set outcome=Failure code=platform-error message=Windows tray item could not be created`. UIA found 0 `ToolbarWindow32` elements (no tray icon discoverable); no icon to click, so physical menu/Open/Quit could not be attempted. | `app-stdout.txt`, `uia-modesk.txt`, `uia-shortpath.txt`, `uia-tray.txt`, `screen-live-1106.png` |
-| Global shortcut | **partial** | Registration independently verified: `MODESK_RESULT shortcut_register outcome=Registered shortcut=Ctrl+Shift+D` (UIA: `Registered: Ctrl+Shift+D`). No physical keypress was performed by this worker (no physical input path; scripted/`SendInput` input was not substituted), so hide/show behaviour is unverified. | `app-stdout.txt`, `uia-shortpath.txt` |
-| Clipboard | **partial** | 11 external tokens captured in-memory via clipboard change events (UIA event log: `clipboard changed -> history #11: MODESK_CLIPBOARD_NATIVE_KILO_2026-12-25`; `Copy back #1/#2/#3` buttons present). JSON persistence fails every time: `MODESK_RESULT history_persist outcome=Failure ... file write failed`; no `history.json` was ever created. Copy-back click (physical) not attempted. | `clipboard-external.txt`, `clipboard-native8.txt`, `clipboard-shortpath.txt`, `uia-modesk.txt`, `app-stdout.txt`, `fsprobe-env-s1.txt` |
+| Global shortcut | **partial** | Registration: `MODESK_RESULT shortcut_register outcome=Registered shortcut=Ctrl+Shift+D` (UIA: `Registered: Ctrl+Shift+D`). Owner physically pressed Ctrl+Shift+D twice (PID 22220, 11:47 run, no redirected log): live UIA shows `intent: Show intent: show queued` and the window restored visible (`iconic=False`), so the second trigger (show) is directly observed; the intermediate minimize was not independently observed and no `window_hide`/`window_show` log lines exist for the owner run. | `app-stdout.txt`, `owner-physical-uia.txt`, `owner-physical-window.png`, `owner-physical-screen.png` |
+| Clipboard | **partial** | Capture: 11 external tokens in-memory via change events (UIA: `clipboard changed -> history #11: MODESK_CLIPBOARD_NATIVE_KILO_2026-12-25`). Copy back: owner physically clicked `Copy back #1 · MODESK_RESULT`; independent `Get-Clipboard` readback returned exactly `MODESK_RESULT` — write-back pass. JSON persistence still fails every time (`file write failed`); no `history.json` ever created, so schema/restart remain unverified. | `clipboard-external.txt`, `clipboard-native8.txt`, `uia-modesk.txt`, `owner-physical-uia.txt`, `owner-physical-clipboard-readback.txt`, `owner-physical-window.png`, `app-stdout.txt`, `fsprobe-env-s1.txt` |
 | Notification send | **unavailable** | Every capture request fails with the expected action-button rejection: `MODESK_RESULT notification_send outcome=Failure ... Windows toast action buttons are not supported; send without actions`. The `open` action was kept in the request; no toast is shown. | `app-stdout.txt`, `notification.txt`, `uia-shortpath.txt` |
 | Toast click/action | **unverified** | No toast existed to click (send is rejected above); no packaged COM activator and no registered AUMID; `notification_events` source is `None` on Windows 0.11.3, so there is no event-delivery path to observe. | `notification.txt`, `app-stdout.txt` |
 | Window show/unminimize (#171) | **partial** (drifted from doc) | 0.11.3 ships `WindowControlSource::show()` / `can_show()`; the host publishes show capability. UIA: `show/unminimize=true`; unit tests assert `WindowControlRequest::Show` is queued. No physical minimize/restore cycle was performed, so the live hide→show path is unproven. | `uia-shortpath.txt`, `moon-test-app.txt` |
@@ -61,9 +61,38 @@ MODESK_RESULT shortcut_register outcome=Registered shortcut=Ctrl+Shift+D
 UIA also shows `Global shortcut: Registered: Ctrl+Shift+D`. The doc requires a
 physical `Ctrl+Shift+D` keypress to count as L3; this worker has no physical
 input path and did not use `SendInput`, UIA invoke, or any scripted key
-injection. The hide/show cycle is therefore **unverified**, not passed. A human
-operator with the packaged exe can perform this in one step; the show path in
-0.11.3 is expected to queue `WindowControlRequest::Show` (see version drift).
+injection.
+
+### Owner physical run (2026-12-25, session 1, PID 22220, started 11:47:26)
+
+The owner physically pressed `Ctrl+Shift+D` (twice) and clicked Copy back.
+The owner launched the exe directly (`dist\windows\MoDesk\MoDesk.exe`, bare
+command line, no stdout/stderr redirection), so this run has **no log file**:
+its `println` output goes to the owner's terminal and is buffered in-memory.
+The evidence below is therefore the live UIA dump, screenshots, and
+`Get-Clipboard` readback captured at 11:51 while the app was still running,
+not a stdout log. No `MODESK_EVENT global_shortcut`, `MODESK_TRACE window_hide`,
+or `MODESK_TRACE window_show` log line exists for this run and none is claimed.
+
+Independent observation (`owner-physical-uia.txt`, `owner-physical-window.png`,
+`owner-physical-screen.png`):
+
+- The window caption line reads
+  `Window control caps: minimize=true maximize=true fullscreen=true · show/unminimize=true · intent: Show intent: show queued`.
+  `Show intent: show queued` is only produced by the hidden branch of the
+  shortcut toggle (`window_show` queues `WindowControlRequest::Show`), so the
+  model had first been hidden by a shortcut press and then shown by a second.
+- The window was still up at capture: `iconic=False`, `visible=True`,
+  `GetWindowRect` 76,76–1610,1182, `MBWWindowClass`, and `Window intent: visible`.
+- The visible event list (newest 5 only) shows clipboard/notification entries;
+  the shortcut events scrolled past the 5-entry view, so the intermediate
+  minimized state was **not directly observed** by this worker.
+
+Verdict: **partial**. The second physical trigger (show/unminimize restore) is
+directly observed via the queued-show intent and the restored visible window;
+the first trigger (hide/minimize) is inferred from that state transition but
+not independently observed, and no log lines exist for this run. This is not
+counted as a full pass.
 
 ## Clipboard
 
@@ -109,10 +138,35 @@ This was investigated rather than assumed:
 So the write failure is specific to the MoDesk process / Windows host context
 in MoUI 0.11.3, and is recorded as a MoUI Windows file-service finding (do not
 modify `wzzc-dev/MoUI` from this task). Consequences: the JSON
-schema/order/dedup/limit checks, restart `history_load` success, and the
-physical Copy-back write-back (`clipboard-readback.txt`) could not be completed
-and are **unmet**, not passed. The capture itself (events → in-memory history
-with dedup/limit) is proven by UIA and by 13/13 `moon test app` passing.
+schema/order/dedup/limit checks and restart `history_load` success are still
+**unmet** — no `history.json` was ever created, so schema/order/dedup/limit
+and restart restore remain unverified. The capture itself (events → in-memory
+history with dedup/limit) is proven by UIA and by 13/13 `moon test app` passing.
+
+### Owner physical Copy-back run (2026-12-25, session 1, PID 22220)
+
+The owner physically clicked a Copy back button. The owner run had no stdout
+redirection (see Global shortcut above), so there is no
+`MODESK_TRACE clipboard_write` / `MODESK_RESULT clipboard_write` log line for
+this run and none is claimed. Independent observation instead:
+
+- UIA (`owner-physical-uia.txt`, 11:51:14) shows the history buttons
+  `Copy back #1 · MODESK_RESULT` and
+  `Copy back #2 · MODESK_CLIPBOARD_SHORTPATH_LIMA_2026-12-25`, with the event
+  list showing `• clipboard changed -> history #2: MODESK_RESULT`.
+- Independent `Get-Clipboard` readback at 11:51:15
+  (`owner-physical-clipboard-readback.txt`) returns exactly
+  `MODESK_RESULT` — matching `Copy back #1` verbatim. The write-back therefore
+  landed in the system clipboard with the clicked entry's token.
+- `owner-physical-window.png` / `owner-physical-screen.png` show the same
+  history area and event list at capture time.
+
+Verdict for the Copy-back write-back: **pass** (physical click + independent
+`Get-Clipboard` token match). This does **not** change the persistence verdict:
+the same UIA dump still shows
+`History file: Unavailable: unavailable: file write failed` and
+`• history persistence unavailable: unavailable - file write failed`, so the
+JSON persistence / schema / restart gap remains open.
 
 ## Notifications
 
@@ -136,8 +190,10 @@ there is no packaged COM activator, the AUMID is not registered, and the
   (`windows_window_control_capabilities()`). Live UIA: `show/unminimize=true`;
   the app now queues `WindowControlRequest::Show` on tray Open, shortcut
   second press, and notification open, instead of the doc's `MODESK_LIMIT`
-  stub. Unit tests assert the queued request. Physical hide→show was not
-  performed (see global shortcut).
+  stub. Unit tests assert the queued request. The owner run additionally
+  showed `intent: Show intent: show queued` with the window restored visible
+  after a physical Ctrl+Shift+D pair (see Global shortcut; intermediate
+  minimize not independently observed).
 - **#172 clipboard change events — working.** `AddClipboardFormatListener`
   installs in session 1; `clipboard_events=true`; 11 captures observed via UIA.
   This is the primary capture path now; the timer poll is fallback only.
@@ -169,8 +225,11 @@ there is no packaged COM activator, the AUMID is not registered, and the
 
 1. Tray icon creation (`Windows tray item could not be created`) — MoUI Windows
    host. Until it works, tray menu L3 cannot be attempted.
-2. Physical `Ctrl+Shift+D` hide/show cycle and physical Copy-back click with
-   independent `Get-Clipboard` readback — needs a human at the keyboard/mouse.
+2. A redirected-log rerun of the physical steps (owner run had no stdout/stderr
+   redirection, so no `window_hide`/`window_show`/`clipboard_write` log lines
+   exist for it) — would require the owner to press Ctrl+Shift+D and click Copy
+   back once more under a logging launch. The UIA/screenshot/readback evidence
+   already captured stands as the physical record for this round.
 3. History persistence `file write failed` inside the MoDesk process while the
    identical write succeeds standalone — MoUI Windows file-service finding.
 4. Toast send with action buttons / COM activator / AUMID registration /
