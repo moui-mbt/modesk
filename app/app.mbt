@@ -15,6 +15,7 @@ pub struct Config {
   history_path : String
   poll_ms : Double
   history_limit : Int32
+  tray_diagnostic : Bool
 }
 
 ///|
@@ -22,6 +23,7 @@ pub fn Config::new(
   history_path~ : String = "modesk-clipboard-history.json",
   poll_ms~ : Double = 500.0,
   history_limit~ : Int32 = HISTORY_DEFAULT_LIMIT,
+  tray_diagnostic~ : Bool = false,
 ) -> Config {
   let interval = if poll_ms < 100.0 {
     100.0
@@ -34,6 +36,7 @@ pub fn Config::new(
     history_path,
     poll_ms: interval,
     history_limit: clamp_history_limit(history_limit),
+    tray_diagnostic,
   }
 }
 
@@ -71,6 +74,8 @@ pub(all) struct Model {
 pub(all) enum Msg {
   PollClipboard
   TraySetCompleted(@services.ServiceTaskResult[Unit])
+  TrayDiagnosticRetry
+  TrayDiagnosticSetCompleted(@services.ServiceTaskResult[Unit])
   ShortcutRegisterCompleted(
     @services.ServiceTaskResult[@services.GlobalShortcutRegistrationOutcome],
   )
@@ -276,6 +281,18 @@ fn tray_set_effect(
 }
 
 ///|
+fn diagnostic_tray_set_effect(
+  services : @services.AppServices,
+  item : @services.TrayItem,
+) -> @moui.Effect[Msg] {
+  services
+  .platform()
+  .tray()
+  .set(item)
+  .effect(map=result => TrayDiagnosticSetCompleted(result))
+}
+
+///|
 fn shortcut_register_effect(
   services : @services.AppServices,
   shortcut : @services.GlobalShortcut,
@@ -302,7 +319,20 @@ fn history_load_effect(
 fn initial_effects(
   services : @services.AppServices,
   config : Config,
+  tray_diagnostics : TrayDiagnostics?,
 ) -> @moui.Effect[Msg] {
+  match tray_diagnostics {
+    Some(diagnostics) =>
+      trace_marker(
+        "MODESK_DIAG tray_set_queued",
+        tray_diagnostic_fields(
+          diagnostics,
+          trigger="runtime-init",
+          attempt="early",
+        ),
+      )
+    None => ()
+  }
   @moui.Effect::batch([
     tray_set_effect(services, tray_item()),
     shortcut_register_effect(services, global_shortcut()),
@@ -316,7 +346,9 @@ pub fn program(
   config~ : Config = Config::new(),
   controls~ : @services.WindowControlSource = @services.WindowControlSource::unavailable(),
   quit~ : () -> Unit = () => (),
+  tray_diagnostics~ : TrayDiagnostics? = None,
 ) -> @moui.Program[Model, Msg] {
+  let diagnostics = if config.tray_diagnostic { tray_diagnostics } else { None }
   let services = environment.services()
   let timer = environment.timer()
   let platform = services.platform()
@@ -349,13 +381,22 @@ pub fn program(
         " clipboard_events=" +
         initial.clipboard_events_available.to_string(),
       )
-      (initial, initial_effects(services, config))
+      (initial, initial_effects(services, config, diagnostics))
     },
     update=(model, msg) => {
-      update_program(model, msg, services, controls, quit)
+      update_program(
+        model,
+        msg,
+        services,
+        controls,
+        quit,
+        tray_diagnostics=diagnostics,
+      )
     },
     view=(model, _environment) => view(model, controls),
-    subscriptions=model => subscriptions(model, timer, platform, config),
+    subscriptions=model => {
+      subscriptions(model, timer, platform, config, diagnostics)
+    },
   )
 }
 
@@ -365,6 +406,7 @@ fn subscriptions(
   timer : @services.TimerSource?,
   platform : @services.PlatformServices,
   config : Config,
+  tray_diagnostics : TrayDiagnostics?,
 ) -> @moui.Subscription[Msg] {
   let _ = model
   let items : Array[@moui.Subscription[Msg]] = []
@@ -397,6 +439,18 @@ fn subscriptions(
           map=event => NotificationEventReceived(event),
           key="modesk:notification-events",
           label="MoDesk notification events",
+        ),
+      )
+    None => ()
+  }
+  match tray_diagnostics {
+    Some(diagnostics) =>
+      items.push(
+        @moui.Subscription::run(
+          key="modesk:tray-diagnostic-retry",
+          kind="diagnostic",
+          label="MoDesk one-shot tray retry after first presented frame",
+          start=dispatch => diagnostics.install(dispatch),
         ),
       )
     None => ()
@@ -448,45 +502,16 @@ pub fn update_program(
   services : @services.AppServices,
   controls : @services.WindowControlSource,
   quit : () -> Unit,
+  tray_diagnostics~ : TrayDiagnostics? = None,
 ) -> (Model, @moui.Effect[Msg]) {
   match msg {
     PollClipboard => poll_clipboard(model, services)
     TraySetCompleted(result) =>
-      match result {
-        Success(_) => {
-          let updated = note_event(
-            {
-              ..model,
-              tray_status: "Configured: Open / Quit",
-            },
-            "tray.set succeeded: Open / Quit",
-          )
-          trace_marker("MODESK_RESULT tray_set", "outcome=Success")
-          (updated, @moui.Effect::none())
-        }
-        Failure(error) => {
-          let updated = note_event(
-            {
-              ..model,
-              tray_status: "Unavailable: " + error.code + ": " + error.message,
-            },
-            "tray.set unavailable: " + error.code + " - " + error.message,
-          )
-          trace_marker(
-            "MODESK_RESULT tray_set",
-            "outcome=Failure code=" + error.code + " message=" + error.message,
-          )
-          (updated, @moui.Effect::none())
-        }
-        Cancelled => {
-          let updated = note_event(
-            { ..model, tray_status: "Cancelled" },
-            "tray.set cancelled",
-          )
-          trace_marker("MODESK_RESULT tray_set", "outcome=Cancelled")
-          (updated, @moui.Effect::none())
-        }
-      }
+      tray_set_completed(model, result, tray_diagnostics)
+    TrayDiagnosticRetry =>
+      tray_diagnostic_retry(model, services, tray_diagnostics)
+    TrayDiagnosticSetCompleted(result) =>
+      tray_diagnostic_set_completed(model, result, tray_diagnostics)
     ShortcutRegisterCompleted(result) =>
       match result {
         Success(outcome) =>

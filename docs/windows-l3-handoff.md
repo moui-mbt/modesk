@@ -14,6 +14,10 @@
   `windows_skia/main.mbt`，依赖 pin 为 MoUI `0.11.3`、`moui_skia_renderer@0.11.3`、
   `moui_web_renderer@0.11.3`。旧 handoff 中“仓库只有 web/linux、Windows 由
   WinBot 添加并验证”的描述已过时。
+- 新追加提交在 `windows_skia` 增加 opt-in tray diagnostic、独立
+  `tools/windows_tray_probe` / `tools/windows_timer_probe`，并新增
+  `docs/windows-l3-verification-runbook.md`。这些是 Windows 真机待执行的诊断/探针，
+  不是 Windows 运行时结果；默认 app 行为仍不变。
 - **Tray owner 最新口径覆盖旧假设**：owner 在真机右下角隐藏/overflow 通知区
   看到 MoDesk 托盘图标，并报告托盘功能均可用。该结论是 owner 物理观察，不是
   仓库中的自动截图、点击轨迹或菜单事件。自动化日志仍记录 `tray_set Failure`
@@ -71,6 +75,15 @@
    - 真机诊断应记录 native return 与 `GetLastError`，比较 host pump/首帧前
      立即 `tray_set` 和延迟重试结果。若需要改 MoUI 源码诊断，必须另行获得 owner
      明确同意；本轮未改 MoUI、未开 upstream issue/PR。只有在真机证实后再决定登记。
+   - 仓库现已提供可执行准备：
+     `MODESK_TRAY_DIAGNOSTIC=1` 保留原始 early `tray_set` outcome/code/message，
+     并在首帧后 1200ms 追加一次同一 tray id 的 delayed retry；
+     `moon build tools/windows_tray_probe --target native` 后运行 raw Win32 probe，
+     直接记录 early/delayed `Shell_NotifyIconW` TRUE/FALSE、紧邻
+     `GetLastError`、PID/TID/session 与窗口/线程上下文。MoUI 公共 API 不暴露
+     native 返回码与 `GetLastError`；probe 是独立 Shell 调用，不能唯一证明 MoUI
+     失败分支。精确命令与输出路径见
+     `docs/windows-l3-verification-runbook.md`。以上均尚未在 Windows 执行。
 3. **JSON persistence 根因与完整恢复。**
    - 复现 app 内 `file write failed`，同时用同 session/env/path 的 standalone
      fsprobe 对照；隔离路径、编码、权限、session 和 host file service 因素。
@@ -97,8 +110,11 @@
    - Capture 目前按 11 次 #172 事件与内存历史 #11 判 pass；如果重测，保留每次
      外部 token 和对应 event/sequence，避免原始命名缺失的歧义。
 7. **Timer FFI 与 fallback。**
-   - 在 Windows 真机复跑 timer probe，保留 `handle`、`nonzero`、tick 数与原始
-     native 输出；静态 FFI 参数序诊断需运行时确认。
+   - 在 Windows 真机运行新 `tools/windows_timer_probe`：分别设置
+     `MODESK_TIMER_PROBE_MODE=raw` / `public`，记录
+     `start_handle_nonzero/value`、ticks、elapsed、cancel 结果与进程退出；
+     保存到 `docs/evidence/windows/final/timer-probe-raw.txt`、
+     `timer-probe-public.txt`、`timer-probe.txt`。
    - MoDesk 后续仅在 clipboard events 无 active handler 时启动 timer fallback，
      并对 poll request/capture generation 做 stale 防护；在真机验证事件可用分支
      不启动 timer、事件不可用分支正常 poll、交错时 stale poll 不覆盖新事件。
@@ -119,6 +135,8 @@ moon test app --target wasm-gc
 moon check --target wasm-gc
 moon build web_wasm --target wasm-gc
 moon build windows_skia --target native
+moon build tools/windows_tray_probe --target native
+moon build tools/windows_timer_probe --target native
 python3 -m json.tool checks/desktop-capabilities.json
 ```
 
@@ -126,7 +144,10 @@ python3 -m json.tool checks/desktop-capabilities.json
 `moon test app` 13/13、Windows Skia build 0、`moui package windows ... --no-build`
 `ok: true` 但 manifest validation skipped；整仓 Linux backend MSVC C2055 是已知
 unrelated 失败。后续提交在 Linux 上增加 fake 测试与 actionless notification 回退，
-`moon test app` 在 native 与 wasm-gc 均为 18/18；Windows runtime 尚未重跑。
+`moon test app` 在 native 与 wasm-gc 均为 18/18；最新诊断提交又增加 5 个 fake
+测试，Linux native/wasm-gc 均为 23/23。Windows runtime 尚未重跑；Linux 上
+`moon run tools/windows_tray_probe` / `tools/windows_timer_probe` 输出
+`windows_runtime_observed=false` 的 non-Windows stub，不是 Windows 证据。
 
 ## 历史 WinBot 操作参考与明确不再执行
 

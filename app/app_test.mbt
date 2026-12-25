@@ -93,9 +93,11 @@ test "config clamps poll interval and history limit" {
   let config = Config::new(poll_ms=10.0, history_limit=0)
   assert_eq(config.poll_ms, 100.0)
   assert_eq(config.history_limit, 1)
+  assert_false(config.tray_diagnostic)
   let upper = Config::new(poll_ms=9999.0, history_limit=999)
   assert_eq(upper.poll_ms, 5000.0)
   assert_eq(upper.history_limit, 64)
+  assert_true(Config::new(tray_diagnostic=true).tray_diagnostic)
 }
 
 ///|
@@ -773,4 +775,250 @@ test "composition program wires quit intent and window control queue intents" {
   assert_true(restored.window_status.contains("Show intent: show queued"))
   assert_eq(controls.drain(), [@services.WindowControlRequest::Show])
   assert_true(collect_effect_messages(restore_effect).is_empty())
+}
+
+///|
+test "tray diagnostics add no subscription or retry unless opted in" {
+  let fake = @services.FakeAppServices::new()
+  fake.set_text_file("history.json", "missing")
+  let controls = @services.WindowControlSource::new()
+  let environment = @services.AppEnvironment::new(services=fake.services())
+  let composed = @app.program(
+    environment~,
+    config=Config::new(history_path="history.json"),
+    controls~,
+  )
+  let (initial, initial_effect) = composed.runtime_init()
+  let subscriptions = composed.runtime_subscriptions(initial)
+  assert_true(
+    subscription_source(subscriptions, "modesk:tray-diagnostic-retry") is None,
+  )
+  let messages = collect_effect_messages(initial_effect)
+  assert_false(
+    messages.any(message => {
+      match message {
+        TrayDiagnosticRetry | TrayDiagnosticSetCompleted(_) => true
+        _ => false
+      }
+    }),
+  )
+  assert_true(
+    messages.any(message => {
+      match message {
+        TraySetCompleted(_) => true
+        _ => false
+      }
+    }),
+  )
+  let enabled_without_coordinator = @app.program(
+    environment~,
+    config=Config::new(history_path="history.json", tray_diagnostic=true),
+    controls~,
+  )
+  let (enabled_initial, _) = enabled_without_coordinator.runtime_init()
+  let enabled_subscriptions = enabled_without_coordinator.runtime_subscriptions(
+    enabled_initial,
+  )
+  assert_true(
+    subscription_source(enabled_subscriptions, "modesk:tray-diagnostic-retry")
+    is None,
+  )
+}
+
+///|
+test "tray diagnostics trigger fires once after subscription starts" {
+  let fake = @services.FakeAppServices::new()
+  let controls = @services.WindowControlSource::new()
+  let diagnostics = @app.TrayDiagnostics::new(
+    clock=Some(() => 1000.0),
+    context="fake;process=1;thread=2;session=1",
+    retry_delay_ms=0,
+  )
+  let environment = @services.AppEnvironment::new(services=fake.services())
+  let composed = @app.program(
+    environment~,
+    config=Config::new(tray_diagnostic=true),
+    controls~,
+    tray_diagnostics=Some(diagnostics),
+  )
+  let (initial, _initial_effect) = composed.runtime_init()
+  let subscriptions = composed.runtime_subscriptions(initial)
+  let diagnostic_source = match
+    subscription_source(subscriptions, "modesk:tray-diagnostic-retry") {
+    Some(source) => source
+    None => fail("expected tray diagnostic subscription")
+  }
+  assert_false(diagnostics.fire())
+  let delivered : Array[Msg] = []
+  let cleanup = diagnostic_source.start(message => delivered.push(message))
+  assert_true(cleanup is Some(_))
+  assert_true(diagnostics.fire())
+  assert_false(diagnostics.fire())
+  assert_eq(delivered.length(), 1)
+  match delivered[0] {
+    TrayDiagnosticRetry => ()
+    _ => fail("expected one delayed tray retry message")
+  }
+  match cleanup {
+    Some(cancel) => cancel()
+    None => fail("expected diagnostic subscription cleanup")
+  }
+  assert_false(diagnostics.fire())
+}
+
+///|
+test "tray diagnostics wait configured delay after first presented frame" {
+  let fake = @services.FakeAppServices::new()
+  let controls = @services.WindowControlSource::new()
+  let now = Ref(1000.0)
+  let diagnostics = @app.TrayDiagnostics::new(
+    clock=Some(() => now.val),
+    context="fake;process=1;thread=2;session=1",
+    retry_delay_ms=1200,
+  )
+  let environment = @services.AppEnvironment::new(services=fake.services())
+  let composed = @app.program(
+    environment~,
+    config=Config::new(tray_diagnostic=true),
+    controls~,
+    tray_diagnostics=Some(diagnostics),
+  )
+  let (initial, _initial_effect) = composed.runtime_init()
+  let subscriptions = composed.runtime_subscriptions(initial)
+  let diagnostic_source = match
+    subscription_source(subscriptions, "modesk:tray-diagnostic-retry") {
+    Some(source) => source
+    None => fail("expected tray diagnostic subscription")
+  }
+  let delivered : Array[Msg] = []
+  ignore(diagnostic_source.start(message => delivered.push(message)))
+  assert_false(diagnostics.fire())
+  now.val = 2199.0
+  assert_false(diagnostics.fire())
+  assert_true(delivered.is_empty())
+  now.val = 2200.0
+  assert_true(diagnostics.fire())
+  assert_false(diagnostics.fire())
+  assert_eq(delivered.length(), 1)
+  match delivered[0] {
+    TrayDiagnosticRetry => ()
+    _ => fail("expected one delayed tray retry message")
+  }
+}
+
+///|
+test "diagnostic delayed retry preserves early failure then succeeds once" {
+  let fake = @services.FakeAppServices::new()
+  let controls = @services.WindowControlSource::new()
+  let diagnostics = @app.TrayDiagnostics::new(
+    clock=Some(() => 1000.0),
+    context="fake;process=1;thread=2;session=1",
+    retry_delay_ms=0,
+  )
+  let failure : @services.ServiceTaskResult[Unit] = Failure(
+    @services.ServiceError::new(
+      code="platform-error",
+      message="Windows tray item could not be created",
+    ),
+  )
+  let (early, early_effect) = update_program(
+    Model::new(config=Config::new(tray_diagnostic=true)),
+    TraySetCompleted(failure),
+    fake.services(),
+    controls,
+    () => (),
+    tray_diagnostics=Some(diagnostics),
+  )
+  assert_eq(
+    early.tray_status,
+    "Unavailable: platform-error: Windows tray item could not be created",
+  )
+  assert_true(early.event_log[0].contains("tray.set unavailable"))
+  assert_true(collect_effect_messages(early_effect).is_empty())
+
+  let (queued, retry_effect) = update_program(
+    early,
+    TrayDiagnosticRetry,
+    fake.services(),
+    controls,
+    () => (),
+    tray_diagnostics=Some(diagnostics),
+  )
+  assert_true(queued.event_log[0].contains("trigger=first-frame-presented"))
+  let retry_messages = collect_effect_messages(retry_effect)
+  assert_eq(retry_messages.length(), 1)
+  match retry_messages[0] {
+    TrayDiagnosticSetCompleted(Success(_)) => ()
+    _ => fail("expected delayed tray effect to complete successfully")
+  }
+
+  let (duplicate, duplicate_effect) = update_program(
+    queued,
+    TrayDiagnosticRetry,
+    fake.services(),
+    controls,
+    () => (),
+    tray_diagnostics=Some(diagnostics),
+  )
+  assert_true(collect_effect_messages(duplicate_effect).is_empty())
+  assert_true(duplicate.event_log[0].contains("trigger=first-frame-presented"))
+
+  let (completed, completed_effect) = update_program(
+    duplicate,
+    TrayDiagnosticSetCompleted(Success(())),
+    fake.services(),
+    controls,
+    () => (),
+    tray_diagnostics=Some(diagnostics),
+  )
+  assert_eq(
+    completed.tray_status,
+    "Configured after first-frame diagnostic retry: Open / Quit",
+  )
+  assert_true(
+    completed.event_log[0].contains("diagnostic delayed tray.set succeeded"),
+  )
+  assert_true(
+    completed.event_log.any(line => line.contains("tray.set unavailable")),
+  )
+  assert_true(collect_effect_messages(completed_effect).is_empty())
+}
+
+///|
+test "diagnostic delayed failure preserves working early tray configuration" {
+  let fake = @services.FakeAppServices::new()
+  let controls = @services.WindowControlSource::new()
+  let diagnostics = @app.TrayDiagnostics::new(
+    clock=Some(() => 1000.0),
+    context="fake;process=1;thread=2;session=1",
+    retry_delay_ms=0,
+  )
+  let (configured, _early_effect) = update_program(
+    Model::new(config=Config::new(tray_diagnostic=true)),
+    TraySetCompleted(Success(())),
+    fake.services(),
+    controls,
+    () => (),
+    tray_diagnostics=Some(diagnostics),
+  )
+  assert_eq(configured.tray_status, "Configured: Open / Quit")
+  let late_failure : @services.ServiceTaskResult[Unit] = Failure(
+    @services.ServiceError::new(
+      code="platform-error",
+      message="Windows tray item could not be created",
+    ),
+  )
+  let (after_retry, after_effect) = update_program(
+    configured,
+    TrayDiagnosticSetCompleted(late_failure),
+    fake.services(),
+    controls,
+    () => (),
+    tray_diagnostics=Some(diagnostics),
+  )
+  assert_eq(after_retry.tray_status, "Configured: Open / Quit")
+  assert_true(
+    after_retry.event_log[0].contains("diagnostic delayed tray.set unavailable"),
+  )
+  assert_true(collect_effect_messages(after_effect).is_empty())
 }

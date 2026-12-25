@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/string" @strconv,
   "wzzc-dev/moui/runtime",
@@ -6,7 +7,8 @@ import {
   "wzzc-dev/moui/backend/windows" @platform_host,
   "wzzc-dev/moui_skia_renderer" @render_skia,
   "wzzc-dev/moui/services",
-  "moui-mbt/modesk/app" @app,
+  "moui-mbt/modesk/app",
+  "moui-mbt/modesk/tools/windows_diag",
 }
 
 supported_targets = "native"

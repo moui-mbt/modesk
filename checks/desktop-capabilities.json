@@ -1,8 +1,39 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-25",
-  "scope": "Item 437 MoDesk desktop capabilities, current Windows L3 evidence, historical Linux 0.11.2 evidence, and remaining gaps.",
-  "evidence_boundary": "Owner tray observation is reported as physical owner observation, not automated click/screenshot evidence. Raw Windows runtime failure logs remain failures; Linux compile or fake-service test results do not validate Windows runtime behavior. MoUI issues #170 through #175 are closed, 0.11.3 is published, and this task did not change the MoUI repository or open issues/PRs.",
+  "generated_at": "2026-12-26",
+  "scope": "Item 437 MoDesk desktop capabilities, current Windows L3 evidence, historical Linux 0.11.2 evidence, opt-in Windows diagnostic preparation, and remaining gaps.",
+  "evidence_boundary": "Owner tray observation is reported as physical owner observation, not automated click/screenshot evidence. Raw Windows runtime failure logs remain failures; Linux compile or fake-service test results do not validate Windows runtime behavior. Diagnostic code, standalone probes, executable runbook steps, and local Linux checks are preparation only until executed on Windows session 1. MoUI issues #170 through #175 are closed, 0.11.3 is published, and this task did not change the MoUI repository or open issues/PRs.",
+  "diagnostic_preparation": {
+    "status": "prepared and locally compile/tested; Windows runtime execution pending",
+    "runbook": "docs/windows-l3-verification-runbook.md",
+    "default_behavior": "Unchanged: MODESK_TRAY_DIAGNOSTIC is false unless set to 1; no diagnostic subscription/delayed retry is installed and the entrypoint still uses builder.run().",
+    "opt_in": "MODESK_TRAY_DIAGNOSTIC=1",
+    "modesk_diagnostic": "Logs the original runtime-init tray_set and one delayed retry after the first presented frame plus 1200 ms, retaining the original Failure and using the same tray id so MoUI selects NIM_MODIFY when the early add succeeded.",
+    "probes": [
+      {
+        "command": "moon build tools/windows_tray_probe --target native",
+        "source": "tools/windows_tray_probe",
+        "purpose": "Standalone Win32 Shell_NotifyIconW before/after-pump probe with TRUE/FALSE, immediate GetLastError, PID/TID/session, Shell and current-process window context, and own-icon cleanup."
+      },
+      {
+        "command": "moon build tools/windows_timer_probe --target native",
+        "source": "tools/windows_timer_probe",
+        "purpose": "Reproduce MoUI 0.11.3 raw windows_timer_start FFI and public windows_timer_source paths; public API does not expose the native handle."
+      }
+    ],
+    "api_limit": "MoUI 0.11.3 public tray API returns only generic ServiceTaskResult outcome/code/message and does not expose native Shell_NotifyIconW return or GetLastError. The standalone raw Win32 probe fills that observability gap without modifying MoUI.",
+    "windows_output_paths": [
+      "docs/evidence/windows/final/tray-diagnostic-build.txt",
+      "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+      "docs/evidence/windows/final/tray-diagnostic-probe.txt",
+      "docs/evidence/windows/final/tray-quit-evidence.txt",
+      "docs/evidence/windows/final/timer-probe-raw.txt",
+      "docs/evidence/windows/final/timer-probe-public.txt",
+      "docs/evidence/windows/final/clipboard-history.json",
+      "docs/evidence/windows/final/clipboard-readback-before.txt",
+      "docs/evidence/windows/final/clipboard-readback-after.txt"
+    ]
+  },
   "capabilities": {
     "tray": {
       "status": "available",
@@ -41,7 +72,7 @@
         "steps": [
           "Capture the hidden/overflow tray icon and document whether capture is owner-reported or automated.",
           "Physically expand/show and hide/collapse tray overflow, open the menu, and record Open/Quit actions with screenshot and logs.",
-          "Run a Windows native tray probe that records native return, GetLastError, and tray_set before host pump/first frame versus a delayed retry."
+          "Follow docs/windows-l3-verification-runbook.md sections 1-3: set MODESK_TRAY_DIAGNOSTIC=1, run tools/windows_tray_probe, and retain early/delayed MoUI outcomes plus native Shell_NotifyIconW/GetLastError context."
         ]
       },
       "upstream_dependency": {
@@ -50,9 +81,17 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/app-stdout.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/uia-tray.txt",
+        "app/app.mbt",
+        "app/app_test.mbt",
+        "app/tray_diagnostics.mbt",
+        "windows_skia/main.mbt",
+        "windows_skia/moon.pkg",
+        "tools/windows_diag/windows_diag_stub.c",
+        "tools/windows_tray_probe/windows_tray_probe_stub.c",
         "docs/evidence/moui-issues.md",
         "checks/desktop-capabilities.json"
       ]
@@ -89,7 +128,7 @@
         "target": "Windows true machine / WinBot",
         "steps": [
           "Press physical Ctrl+Shift+D and capture IsIconic/window screenshots in the intermediate minimized state.",
-          "Press again and independently capture post-show iconic/restored state and visibility."
+          "Press again and independently capture post-show iconic/restored state and visibility using the read-only Win32 helper in docs/windows-l3-verification-runbook.md section 2.3."
         ]
       },
       "upstream_dependency": {
@@ -98,6 +137,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/owner-physical-uia.txt",
         "app/app.mbt",
@@ -188,7 +228,7 @@
         "target": "Windows true machine / WinBot",
         "steps": [
           "Seed a different baseline token and independently read the clipboard before the physical click.",
-          "Physically click Copy back for a target history entry and independently read/verify the clipboard transition to that target token at the write moment."
+          "Physically click Copy back for a target history entry and independently read/verify the clipboard transition to that target token at the write moment as described in docs/windows-l3-verification-runbook.md section 2.4."
         ]
       },
       "upstream_dependency": {
@@ -197,6 +237,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-clip-seed.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-clipboard-readback.txt",
@@ -236,7 +277,7 @@
         "target": "Windows true machine / WinBot",
         "steps": [
           "Reproduce app file write failure and compare with standalone probe under identical session/env/path while isolating path, encoding, permission, and session.",
-          "Create history.json, independently validate schema/order/dedup/limit, restart app, and verify history_load outcome=Success items=N."
+          "Create history.json, independently validate schema/order/dedup/limit, restart app, and verify history_load outcome=Success items=N using docs/windows-l3-verification-runbook.md sections 2.4 and 3.1."
         ]
       },
       "upstream_dependency": {
@@ -245,6 +286,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/app-stdout.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/fsprobe-env-s1.txt",
@@ -285,7 +327,7 @@
         "required": true,
         "target": "Windows true machine / WinBot",
         "steps": [
-          "Retest notification send on Windows with the follow-up actionless fallback and preserve MODESK_RESULT notification_send/notification_fallback logs.",
+          "Retest notification send on Windows with the follow-up actionless fallback and preserve MODESK_RESULT notification_send/notification_fallback logs using docs/windows-l3-verification-runbook.md section 2.5.",
           "If fallback returns AUMID/COM unavailable, capture exact failure without claiming toast delivery.",
           "Owner decides whether upstream MoUI action-button support should be registered; no MoUI issue was opened."
         ]
@@ -296,6 +338,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/app-stdout.txt",
         "docs/evidence/windows/final/notification.txt",
         "app/app.mbt",
@@ -337,7 +380,7 @@
         "target": "Windows true machine / WinBot",
         "steps": [
           "Independently prove registered AUMID and packaged COM activator before attempting toast delivery.",
-          "Retest actionless notification delivery and observe notification event/click evidence; do not claim named action click until upstream supports action buttons.",
+          "Retest actionless notification delivery and observe notification event/click evidence per docs/windows-l3-verification-runbook.md section 2.5; do not claim named action click until upstream supports action buttons.",
           "Preserve raw logs and screenshots of any Opened/Action/Dismissed events."
         ]
       },
@@ -347,6 +390,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/notification.txt",
         "docs/evidence/windows/final/environment.txt",
         "docs/evidence/windows/final/moui-package-windows.txt",
@@ -382,7 +426,7 @@
         "required": true,
         "target": "Windows true machine / WinBot",
         "steps": [
-          "Retest Windows notification events after any actionless toast delivery and record source availability plus Opened/Action/Dismissed events.",
+          "Retest Windows notification events after any actionless toast delivery and record source availability plus Opened/Action/Dismissed events per docs/windows-l3-verification-runbook.md section 2.5.",
           "Independently verify packaged COM activator and AUMID registration."
         ]
       },
@@ -392,6 +436,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/app-stdout.txt",
         "docs/evidence/windows/final/notification.txt",
         "docs/evidence/moui-issues.md"
@@ -427,7 +472,7 @@
         "required": true,
         "target": "Windows true machine / WinBot",
         "steps": [
-          "After physical shortcut press, independently query IsIconic and capture the minimized window state while preserving the queued log."
+          "After physical shortcut press, independently query IsIconic and capture the minimized window state while preserving the queued log using docs/windows-l3-verification-runbook.md section 2.3."
         ]
       },
       "upstream_dependency": {
@@ -436,6 +481,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/owner-physical-uia.txt",
         "app/app.mbt"
@@ -471,7 +517,7 @@
         "required": true,
         "target": "Windows true machine / WinBot",
         "steps": [
-          "After the second physical shortcut press, independently capture IsIconic=false and restored window visibility alongside queued logs."
+          "After the second physical shortcut press, independently capture IsIconic=false and restored window visibility alongside queued logs using docs/windows-l3-verification-runbook.md section 2.3."
         ]
       },
       "upstream_dependency": {
@@ -480,6 +526,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/owner-physical-uia.txt",
         "app/app.mbt",
@@ -517,7 +564,7 @@
         "required": true,
         "target": "Windows true machine / WinBot",
         "steps": [
-          "Physically click tray menu Quit and record tray_quit Queued/fallback outcome, host drain, process exit code, and independent process state.",
+          "Physically click tray menu Quit and record tray_quit Queued/fallback outcome, MODESK_DIAG host_run_returned, process exit code, and independent process state using docs/windows-l3-verification-runbook.md section 3.",
           "Repeat fallback behavior if QuitIntentSource reports unavailable and confirm injected callback still exits."
         ]
       },
@@ -527,6 +574,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "app/app.mbt",
         "app/app_test.mbt",
         "windows_skia/main.mbt",
@@ -550,6 +598,7 @@
             "docs/evidence/windows/final/report.md",
             "docs/evidence/windows/final/timer-probe.txt",
             "docs/evidence/windows/final/probe-build.txt",
+            "docs/windows-l3-verification-runbook.md",
             "app/app.mbt",
             "app/app_test.mbt"
           ]
@@ -564,7 +613,7 @@
         "required": true,
         "target": "Windows true machine / WinBot",
         "steps": [
-          "Reproduce timer probe on Windows, retaining handle/nonzero/tick output and native FFI evidence.",
+          "Follow docs/windows-l3-verification-runbook.md section 4: run tools/windows_timer_probe separately in raw and public modes, retaining handle/nonzero, cleanup-returned, ticks, elapsed, exit/crash output, and native FFI evidence.",
           "Validate event-available no-timer, event-unavailable timer fallback, and interleaved stale-poll suppression at Windows runtime.",
           "If a MoUI FFI fix is needed, obtain separate owner approval before changing upstream."
         ]
@@ -575,8 +624,12 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/timer-probe.txt",
         "docs/evidence/windows/final/probe-build.txt",
+        "tools/windows_timer_probe/main.mbt",
+        "tools/windows_timer_probe/windows_timer_probe_stub.c",
+        "tools/windows_diag/windows_diag_stub.c",
         "app/app.mbt",
         "app/app_test.mbt",
         "docs/evidence/moui-issues.md"
@@ -612,7 +665,7 @@
         "target": "Windows true machine / WinBot",
         "steps": [
           "Independently query/prove AppUserModelID registration and packaged COM activator presence.",
-          "Retain raw probe output and package manifest details; do not infer registration from AppIdentity configuration."
+          "Retain raw probe output and package manifest details as described in docs/windows-l3-verification-runbook.md section 2.5; do not infer registration from AppIdentity configuration."
         ]
       },
       "upstream_dependency": {
@@ -621,6 +674,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/environment.txt",
         "docs/evidence/windows/final/moui-package-windows.txt",
         "docs/evidence/windows/final/notification.txt",
@@ -658,7 +712,7 @@
         "required": true,
         "target": "Windows true machine / WinBot",
         "steps": [
-          "Capture actual OS window state separately from Model.visible intent during hide and show cycles."
+          "Capture actual OS window state separately from Model.visible intent during hide and show cycles using docs/windows-l3-verification-runbook.md section 2.3."
         ]
       },
       "upstream_dependency": {
@@ -668,6 +722,7 @@
       "evidence": [
         "app/app.mbt",
         "app/app_test.mbt",
+        "docs/windows-l3-verification-runbook.md",
         "docs/evidence/windows/final/report.md",
         "docs/evidence/windows/final/owner-physical-uia.txt",
         "docs/evidence/windows/final/uia-shortpath.txt"

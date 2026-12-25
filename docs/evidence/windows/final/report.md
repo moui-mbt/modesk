@@ -21,9 +21,11 @@ The Windows entrypoint is present in `moui.project.json` (`web`, `windows`,
 follow-up commit wires the hosted MoUI 0.11.3 `QuitIntentSource` and makes
 clipboard polling a real fallback guarded against stale poll completions, and
 adds a minimal actionless notification fallback after the exact Windows
-action-button rejection message. Those code changes were validated by Linux
-compile/logic tests only; the
-Windows runtime was not rerun for this follow-up.
+action-button rejection message. A later diagnostic-prep commit adds an opt-in
+early/delayed tray diagnostic, standalone Windows tray/timer probes, and
+`docs/windows-l3-verification-runbook.md`. All of these changes were validated
+by Linux compile/logic tests only; the Windows runtime was not rerun for these
+follow-ups. The runbook is an execution plan, not Windows evidence.
 
 ## Verdicts
 
@@ -109,10 +111,22 @@ This is source-based inference and was not proven in the Windows runtime:
   icon could also be from an earlier/live instance or another path; that is
   unresolved.
 
-Recommended Windows true-machine diagnostic (not run here): record the native
-return value and `GetLastError` in a dedicated Windows probe, and compare
-`tray_set` before host-pump/first-frame startup against a delayed retry after
-the host pump/first frame. Any MoUI source change needs separate owner approval.
+Diagnostic preparation now exists in the repo, but has not run on Windows:
+
+- `MODESK_TRAY_DIAGNOSTIC=1` logs `MODESK_DIAG tray_set_queued` and
+  `MODESK_DIAG tray_set` for the original runtime-init attempt and one delayed
+  attempt after the first presented frame + `1200ms`, including timestamps,
+  elapsed time, trigger, runtime context, and MoUI outcome/code/message.
+  Default behavior is unchanged without the env var.
+- `tools/windows_tray_probe` calls `Shell_NotifyIconW` itself and records
+  TRUE/FALSE, immediate `GetLastError`, PID/TID/session, Shell/thread windows,
+  and before/after pump context, then cleans up its own temporary icon.
+- MoUI's public API does not expose the native tray return code or
+  `GetLastError`. The raw probe isolates Shell-call/window/session timing but
+  cannot by itself identify which MoUI pre-`Shell_NotifyIconW` branch failed.
+- Exact session-1 commands and output paths are in
+  `docs/windows-l3-verification-runbook.md`. Any MoUI source change still needs
+  separate owner approval; MoUI was not modified.
 
 ## Global shortcut and window hide/show
 
@@ -220,6 +234,11 @@ MoUI 0.11.3's Windows timer FFI has a static parameter-order diagnosis, so the
 timer never ticks in that run. The ABI details cannot be re-verified from
 committed raw evidence in Linux; reproduce on the Windows true machine.
 MoUI source was left unchanged.
+The committed `tools/windows_timer_probe` reproduces both the raw FFI
+declaration and the public `@platform_host.windows_timer_source()` path and
+reports handle/nonzero, ticks, elapsed, and cancel status. On Linux it runs a
+compile stub that explicitly reports `windows_runtime_observed=false`; its
+Windows outputs must be collected in session 1 using the runbook.
 
 In MoDesk itself, clipboard change events are now the primary capture path.
 The timer subscription starts only when the clipboard event subscription has
@@ -243,6 +262,10 @@ logs the explicit reason and falls back to the injected callback. Tests cover
 the host-drain path, fallback callback when no handler is installed/unhosted,
 clipboard event/fallback wiring, stale poll suppression, and composition-level
 window control queue intents.
+In diagnostic mode the Windows entry prints `MODESK_DIAG host_run_returned`
+after the async pump returns, so a later Windows physical Quit run can
+distinguish host drain from the immediate injected-callback fallback exit.
+That marker has not been observed on Windows runtime.
 
 No safe local fix was found for persistence: its runtime failure cause is
 unresolved and remains a documented Windows diagnosis gap. For notifications,
@@ -299,6 +322,33 @@ Follow-up commit, validated on Linux against the modified head-tree code:
   whole-repository formatting was performed.
 - `python3 -m json.tool checks/desktop-capabilities.json` → exit 0.
 
+Latest diagnostic-prep commit, validated locally on Linux only:
+
+- `moon info` → exit 0.
+- `moon check --target native` → exit 0.
+- `moon test app --target native` → 23 passed, 0 failed.
+- `moon test app --target wasm-gc` → 23 passed, 0 failed.
+- `moon check --target wasm-gc` → exit 0.
+- `moon build web_wasm --target wasm-gc` → exit 0.
+- `moon build windows_skia --target native` → exit 0 (Linux host branch only;
+  no Windows runtime proof).
+- `moon build tools/windows_diag --target native` → exit 0.
+- `moon build tools/windows_tray_probe --target native` → exit 0.
+- `moon build tools/windows_timer_probe --target native` → exit 0.
+- `moon check tools/windows_timer_probe --target native` → exit 0.
+- `moon run tools/windows_tray_probe --target native` → non-Windows compile
+  stub with `windows_runtime_observed=false`.
+- `moon run tools/windows_timer_probe --target native` → non-Windows compile
+  stub with `windows_runtime_observed=false`.
+- `python3 -m json.tool checks/desktop-capabilities.json` → exit 0; `git diff
+  --check` → exit 0.
+- `moon fmt --check app` → exit 255 due existing package-wide drift in
+  `history.mbt`, `view.mbt`, `app.mbt`, and `app_test.mbt`; no unrelated
+  formatting was applied.
+- `moon fmt --check windows_skia` → exit 255 due pre-existing drift in
+  `main.mbt`.
+- `moon fmt --check tools/windows_diag tools/windows_tray_probe tools/windows_timer_probe` → exit 0.
+
 ## Remaining gaps and Windows true-machine retest
 
 1. **Tray:** physical hide/unhide/expand and tray menu `Open`/`Quit`
@@ -321,6 +371,11 @@ Follow-up commit, validated on Linux against the modified head-tree code:
 7. **Quit intent:** exercise tray menu Quit and host-drain exit on Windows.
 8. **Model/window state:** capture actual OS window state separately from
    `Model.visible` intent.
+
+Exact session-1 commands, artifact names, owner-physical vs automated labels,
+and the remaining Windows/optional boundaries are in
+`docs/windows-l3-verification-runbook.md`. The local Linux validation above
+does not mark any Windows item complete.
 
 Windows tray creation, toast action support/event source, timer FFI, file
 service behavior, and packaged COM activator/AUMID registration are upstream
