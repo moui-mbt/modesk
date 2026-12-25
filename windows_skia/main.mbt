@@ -43,11 +43,15 @@ fn main {
   // per-environment default. Both are built before the runtime exists, so
   // installation happens on the main thread before the event loop starts.
   let clipboard_events = @services.ClipboardChangeEventSource::new()
+  // Share one hosted quit source between the app environment and Windows host
+  // options. The host owns lifecycle exit; the app only records intent.
+  let quit_intent = @services.QuitIntentSource::new()
   let environment = @platform_host.app_environment(
     desktop_capabilities=@platform_host.windows_desktop_capability_matrix(
       identity=Some(identity),
     ),
     clipboard_events=Some(clipboard_events),
+    quit_intent=Some(quit_intent),
     identity=Some(identity),
   )
   let runtime = @runtime.new_program_with_dimensions(
@@ -68,6 +72,7 @@ fn main {
       @platform_host.entry(
         options=@platform_host.WindowsHostAppOptions::new(
           window_controls=Some(controls),
+          quit_intent=Some(quit_intent),
         ),
       ),
     )

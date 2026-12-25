@@ -71,6 +71,10 @@ pub(all) struct Model {
   history : Array[String]
   event_log : Array[String]
   sequence : Int32
+  clipboard_capture_version : Int32
+  clipboard_poll_request_id : Int32
+  clipboard_poll_in_flight_id : Int32
+  clipboard_poll_in_flight_version : Int32
   last_clipboard_text : String
   clipboard_read_in_flight : Bool
   last_clipboard_error : String
@@ -82,6 +86,7 @@ pub(all) struct Model {
   shortcut_events_available : Bool
   notification_events_available : Bool
   timer_available : Bool
+  clipboard_events_available : Bool
 }
 pub fn Model::new(config? : Config) -> Self
 
@@ -90,14 +95,15 @@ pub(all) enum Msg {
   TraySetCompleted(@services.ServiceTaskResult[Unit])
   ShortcutRegisterCompleted(@services.ServiceTaskResult[@services.GlobalShortcutRegistrationOutcome])
   HistoryLoaded(@services.ServiceTaskResult[String])
-  ClipboardReadCompleted(@services.ServiceTaskResult[String])
+  ClipboardReadCompleted(Int32, @services.ServiceTaskResult[String])
   HistoryPersistCompleted(@services.ServiceTaskResult[Unit])
   ClipboardWriteRequested(String)
   ClipboardWriteCompleted(String, @services.ServiceTaskResult[Unit])
-  NotificationCompleted(String, @services.ServiceTaskResult[Unit])
+  NotificationCompleted(String, @services.NotificationRequest, Bool, @services.ServiceTaskResult[Unit])
   TrayEventReceived(@services.TrayEvent)
   GlobalShortcutEventReceived(@services.GlobalShortcutEvent)
   NotificationEventReceived(@services.NotificationEvent)
+  ClipboardChanged(@services.ClipboardChangeEvent)
 }
 
 // Type aliases

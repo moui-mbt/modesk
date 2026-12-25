@@ -49,6 +49,10 @@ pub(all) struct Model {
   history : Array[String]
   event_log : Array[String]
   sequence : Int32
+  clipboard_capture_version : Int32
+  clipboard_poll_request_id : Int32
+  clipboard_poll_in_flight_id : Int32
+  clipboard_poll_in_flight_version : Int32
   last_clipboard_text : String
   clipboard_read_in_flight : Bool
   last_clipboard_error : String
@@ -71,11 +75,16 @@ pub(all) enum Msg {
     @services.ServiceTaskResult[@services.GlobalShortcutRegistrationOutcome],
   )
   HistoryLoaded(@services.ServiceTaskResult[String])
-  ClipboardReadCompleted(@services.ServiceTaskResult[String])
+  ClipboardReadCompleted(Int32, @services.ServiceTaskResult[String])
   HistoryPersistCompleted(@services.ServiceTaskResult[Unit])
   ClipboardWriteRequested(String)
   ClipboardWriteCompleted(String, @services.ServiceTaskResult[Unit])
-  NotificationCompleted(String, @services.ServiceTaskResult[Unit])
+  NotificationCompleted(
+    String,
+    @services.NotificationRequest,
+    Bool,
+    @services.ServiceTaskResult[Unit],
+  )
   TrayEventReceived(@services.TrayEvent)
   GlobalShortcutEventReceived(@services.GlobalShortcutEvent)
   NotificationEventReceived(@services.NotificationEvent)
@@ -95,6 +104,10 @@ pub fn Model::new(config~ : Config = Config::new()) -> Model {
     history: [],
     event_log: [],
     sequence: 0,
+    clipboard_capture_version: 0,
+    clipboard_poll_request_id: 0,
+    clipboard_poll_in_flight_id: 0,
+    clipboard_poll_in_flight_version: 0,
     last_clipboard_text: "",
     clipboard_read_in_flight: false,
     last_clipboard_error: "",
@@ -388,28 +401,35 @@ fn subscriptions(
       )
     None => ()
   }
-  // Host clipboard-change events (MoUI #172) are the primary capture path
-  // when the host installed a listener; the timer poll below remains as a
-  // fallback for hosts without change events. The event subscription itself
-  // no-ops when availability is Unavailable, so subscribing unconditionally
-  // is safe.
+  let clipboard_events = platform.clipboard_events()
   items.push(
-    platform
-      .clipboard_events()
-      .subscription(
-        map=event => ClipboardChanged(event),
-        key="modesk:clipboard-change-events",
-        label="MoDesk clipboard change events",
-      ),
+    clipboard_events.subscription(
+      map=event => ClipboardChanged(event),
+      key="modesk:clipboard-change-events",
+      label="MoDesk clipboard change events",
+    ),
   )
   match timer {
     Some(source) =>
       items.push(
-        source.subscription(
-          interval_ms=config.poll_ms,
-          map=_frame => PollClipboard,
+        @moui.Subscription::timer(
           key="modesk:clipboard-poll",
-          label="MoDesk clipboard polling",
+          label="MoDesk clipboard polling fallback",
+          start=dispatch => {
+            if clipboard_events.active_handler_count() > 0 {
+              None
+            } else {
+              source
+              .subscription(
+                interval_ms=config.poll_ms,
+                map=_frame => PollClipboard,
+                key="modesk:clipboard-poll-source",
+                label="MoDesk clipboard polling fallback source",
+              )
+              .runtime_sources()[0]
+              .start(dispatch)
+            }
+          },
         ),
       )
     None => ()
@@ -637,8 +657,8 @@ pub fn update_program(
           (updated, @moui.Effect::none())
         }
       }
-    ClipboardReadCompleted(result) =>
-      clipboard_read_completed(model, result, services)
+    ClipboardReadCompleted(request_id, result) =>
+      clipboard_read_completed(model, request_id, result, services)
     HistoryPersistCompleted(result) =>
       match result {
         Success(_) => {
@@ -761,57 +781,163 @@ pub fn update_program(
           (updated, @moui.Effect::none())
         }
       }
-    NotificationCompleted(id, result) =>
+    NotificationCompleted(id, request, actionless, result) =>
       match result {
         Success(_) => {
+          let status = if actionless {
+            "Delivered without action buttons: " + id
+          } else {
+            "Delivered: " + id
+          }
           let updated = note_event(
-            { ..model, notification_status: "Delivered: " + id },
-            "notification delivered: " + id,
+            { ..model, notification_status: status },
+            if actionless {
+              "notification delivered without action buttons: " + id
+            } else {
+              "notification delivered: " + id
+            },
           )
-          trace_marker(
-            "MODESK_RESULT notification_send",
-            "outcome=Success id=" + id,
-          )
+          if actionless {
+            trace_marker(
+              "MODESK_RESULT notification_fallback",
+              "outcome=Success id=" + id + " actions=none",
+            )
+          } else {
+            trace_marker(
+              "MODESK_RESULT notification_send",
+              "outcome=Success id=" + id,
+            )
+          }
           (updated, @moui.Effect::none())
         }
         Failure(error) => {
-          let updated = note_event(
-            {
-              ..model,
-              notification_status: "Unavailable: " +
+          if !actionless &&
+            error.code == "unavailable" &&
+            error.message ==
+              "Windows toast action buttons are not supported; send without actions" {
+            trace_marker(
+              "MODESK_RESULT notification_send",
+              "outcome=Failure id=" +
+                id +
+                " code=" +
+                error.code +
+                " message=" +
+                error.message,
+            )
+            trace_marker(
+              "MODESK_TRACE notification_action_fallback",
+              "id=" + id + " actions=none reason=Windows-action-buttons-unsupported",
+            )
+            let fallback_request = @services.NotificationRequest::new(
+              id=request.id,
+              title=request.title,
+              body=request.body,
+              actions=[],
+            )
+            let fallback_effect = services
+              .platform()
+              .notifications()
+              .notify(fallback_request)
+              .effect(map=result => NotificationCompleted(
+                id,
+                fallback_request,
+                true,
+                result,
+              ))
+            let updated = note_event(
+              {
+                ..model,
+                notification_status: "Retrying without action buttons: " + id,
+              },
+              "notification action buttons unavailable; retrying without actions: " +
+                id,
+            )
+            (updated, fallback_effect)
+          } else {
+            let status = if actionless {
+              "Unavailable (without action buttons): " +
                 error.code +
                 ": " +
-                error.message,
-            },
-            "notification unavailable: " +
-            error.code +
-            " - " +
-            error.message,
-          )
-          trace_marker(
-            "MODESK_RESULT notification_send",
-            "outcome=Failure id=" +
-            id +
-            " code=" +
-            error.code +
-            " message=" +
-            error.message,
-          )
-          (updated, @moui.Effect::none())
+                error.message
+            } else {
+              "Unavailable: " + error.code + ": " + error.message
+            }
+            let updated = note_event(
+              { ..model, notification_status: status },
+              if actionless {
+                "notification without action buttons unavailable: " +
+                  error.code +
+                  " - " +
+                  error.message
+              } else {
+                "notification unavailable: " +
+                  error.code +
+                  " - " +
+                  error.message
+              },
+            )
+            if actionless {
+              trace_marker(
+                "MODESK_RESULT notification_fallback",
+                "outcome=Failure id=" +
+                  id +
+                  " code=" +
+                  error.code +
+                  " message=" +
+                  error.message,
+              )
+            } else {
+              trace_marker(
+                "MODESK_RESULT notification_send",
+                "outcome=Failure id=" +
+                  id +
+                  " code=" +
+                  error.code +
+                  " message=" +
+                  error.message,
+              )
+            }
+            (updated, @moui.Effect::none())
+          }
         }
         Cancelled => {
           let updated = note_event(
-            { ..model, notification_status: "Cancelled: " + id },
-            "notification send cancelled: " + id,
+            {
+              ..model,
+              notification_status: if actionless {
+                "Cancelled without action buttons: " + id
+              } else {
+                "Cancelled: " + id
+              },
+            },
+            if actionless {
+              "notification send without action buttons cancelled: " + id
+            } else {
+              "notification send cancelled: " + id
+            },
           )
-          trace_marker(
-            "MODESK_RESULT notification_send",
-            "outcome=Cancelled id=" + id,
-          )
+          if actionless {
+            trace_marker(
+              "MODESK_RESULT notification_fallback",
+              "outcome=Cancelled id=" + id + " actions=none",
+            )
+          } else {
+            trace_marker(
+              "MODESK_RESULT notification_send",
+              "outcome=Cancelled id=" + id,
+            )
+          }
           (updated, @moui.Effect::none())
         }
       }
-    TrayEventReceived(event) => tray_event_received(model, event, controls, quit)
+    TrayEventReceived(event) =>
+      tray_event_received(
+        model,
+        event,
+        controls,
+        services.platform().quit_intent(),
+        quit,
+      )
     GlobalShortcutEventReceived(event) =>
       global_shortcut_event_received(model, event, controls)
     NotificationEventReceived(event) =>
@@ -825,14 +951,22 @@ fn poll_clipboard(
   model : Model,
   services : @services.AppServices,
 ) -> (Model, @moui.Effect[Msg]) {
-  if model.clipboard_read_in_flight {
+  if model.clipboard_read_in_flight || model.clipboard_poll_in_flight_id != 0 {
     return (model, @moui.Effect::none())
   }
-  let updated = { ..model, clipboard_read_in_flight: true, }
+  let request_id = model.clipboard_poll_request_id + 1
+  let observed_version = model.clipboard_capture_version
+  let updated = {
+    ..model,
+    clipboard_read_in_flight: true,
+    clipboard_poll_request_id: request_id,
+    clipboard_poll_in_flight_id: request_id,
+    clipboard_poll_in_flight_version: observed_version,
+  }
   let effect = services
     .clipboard()
     .read_text()
-    .effect(map=result => ClipboardReadCompleted(result))
+    .effect(map=result => ClipboardReadCompleted(request_id, result))
   (updated, effect)
 }
 
@@ -847,7 +981,17 @@ fn clipboard_changed(
   match event.kind {
     @services.ClipboardChangeKind::Text => {
       match event.text {
-        Some(text) => clipboard_text_captured(model, text, services)
+        Some(text) => {
+          // A delivered event is newer than any poll already in flight. Bump
+          // the capture generation and clear the active poll so stale read
+          // completions cannot replace this event snapshot.
+          let invalidated = clear_clipboard_poll(model)
+          let versioned = {
+            ..invalidated,
+            clipboard_capture_version: model.clipboard_capture_version + 1,
+          }
+          clipboard_text_captured(versioned, text, services, bump_version=false)
+        }
         None => poll_clipboard(model, services)
       }
     }
@@ -856,15 +1000,49 @@ fn clipboard_changed(
 }
 
 ///|
+fn clear_clipboard_poll(model : Model) -> Model {
+  {
+    ..model,
+    clipboard_read_in_flight: false,
+    clipboard_poll_in_flight_id: 0,
+    clipboard_poll_in_flight_version: 0,
+  }
+}
+
+///|
 fn clipboard_read_completed(
   model : Model,
+  request_id : Int32,
   result : @services.ServiceTaskResult[String],
   services : @services.AppServices,
 ) -> (Model, @moui.Effect[Msg]) {
+  let active_request_id = model.clipboard_poll_in_flight_id
+  let observed_version = model.clipboard_poll_in_flight_version
+  let applies = request_id != 0 &&
+    request_id == active_request_id &&
+    observed_version == model.clipboard_capture_version
+  if !applies {
+    trace_marker(
+      "MODESK_TRACE clipboard_read",
+      "outcome=IgnoredStale request_id=" +
+      request_id.to_string() +
+      " active_request_id=" +
+      active_request_id.to_string() +
+      " observed_version=" +
+      observed_version.to_string() +
+      " capture_version=" +
+      model.clipboard_capture_version.to_string(),
+    )
+    if request_id != 0 && request_id == active_request_id {
+      return (clear_clipboard_poll(model), @moui.Effect::none())
+    }
+    return (model, @moui.Effect::none())
+  }
+  let cleared = clear_clipboard_poll(model)
   match result {
-    Success(text) => clipboard_text_captured(model, text, services)
-    Failure(error) => clipboard_read_failed(model, error)
-    Cancelled => clipboard_read_cancelled(model)
+    Success(text) => clipboard_text_captured(cleared, text, services)
+    Failure(error) => clipboard_read_failed(cleared, error)
+    Cancelled => clipboard_read_cancelled(cleared)
   }
 }
 
@@ -873,17 +1051,23 @@ fn clipboard_text_captured(
   model : Model,
   text : String,
   services : @services.AppServices,
+  bump_version~ : Bool = true,
 ) -> (Model, @moui.Effect[Msg]) {
+  let cleared = clear_clipboard_poll(model)
   if text == model.last_clipboard_text {
     return (
       {
-        ..model,
-        clipboard_read_in_flight: false,
+        ..cleared,
         clipboard_status: "Unchanged: clipboard text matches last capture",
         last_clipboard_error: "",
       },
       @moui.Effect::none(),
     )
+  }
+  let capture_version = if bump_version {
+    model.clipboard_capture_version + 1
+  } else {
+    model.clipboard_capture_version
   }
   let next_sequence = model.sequence + 1
   let notification_id = "modesk-clipboard-" + next_sequence.to_string()
@@ -891,8 +1075,8 @@ fn clipboard_text_captured(
   let changed = text.trim().to_owned() != ""
   let updated = note_event(
     {
-      ..model,
-      clipboard_read_in_flight: false,
+      ..cleared,
+      clipboard_capture_version: capture_version,
       clipboard_status: if changed {
         "Changed: captured clipboard text"
       } else {
@@ -949,10 +1133,15 @@ fn clipboard_text_captured(
     ],
   )
   let notify_effect = services
-    .platform()
-    .notifications()
-    .notify(notification)
-    .effect(map=result => NotificationCompleted(notification_id, result))
+  .platform()
+  .notifications()
+  .notify(notification)
+  .effect(map=result => NotificationCompleted(
+    notification_id,
+    notification,
+    false,
+    result,
+  ))
   (updated, @moui.Effect::batch([persist_effect, notify_effect]))
 }
 
@@ -966,6 +1155,8 @@ fn clipboard_read_failed(
   let base = {
     ..model,
     clipboard_read_in_flight: false,
+    clipboard_poll_in_flight_id: 0,
+    clipboard_poll_in_flight_version: 0,
     clipboard_status: "Unavailable: " + error.code + ": " + error.message,
     last_clipboard_error: failure_key,
   }
@@ -993,6 +1184,8 @@ fn clipboard_read_cancelled(model : Model) -> (Model, @moui.Effect[Msg]) {
   let base = {
     ..model,
     clipboard_read_in_flight: false,
+    clipboard_poll_in_flight_id: 0,
+    clipboard_poll_in_flight_version: 0,
     clipboard_status: "Cancelled",
     last_clipboard_error: failure_key,
   }
@@ -1009,6 +1202,7 @@ fn tray_event_received(
   model : Model,
   event : @services.TrayEvent,
   controls : @services.WindowControlSource,
+  quit_intent : @services.QuitIntentSource,
   quit : () -> Unit,
 ) -> (Model, @moui.Effect[Msg]) {
   let kind = tray_event_kind(event.kind)
@@ -1033,12 +1227,36 @@ fn tray_event_received(
         }
         Some("quit") => {
           println("MODESK_TRACE tray_quit id=" + event.id + " action=quit")
-          let updated = note_event(model, "tray Quit action invoked")
-          let effect = @moui.Effect::run(
-            key="modesk:quit",
-            run=_dispatch => quit(),
-          )
-          (updated, effect)
+          match quit_intent.request() {
+            Queued => {
+              trace_marker(
+                "MODESK_RESULT tray_quit",
+                "outcome=Queued id=" + event.id + " action=quit",
+              )
+              (
+                note_event(model, "tray Quit action queued for host drain"),
+                @moui.Effect::none(),
+              )
+            }
+            Unavailable(reason) => {
+              trace_marker(
+                "MODESK_RESULT tray_quit",
+                "outcome=Unavailable id=" +
+                event.id +
+                " action=quit reason=" +
+                reason,
+              )
+              let updated = note_event(
+                model,
+                "tray Quit intent unavailable; invoking injected quit callback",
+              )
+              let effect = @moui.Effect::run(
+                key="modesk:quit",
+                run=_dispatch => quit(),
+              )
+              (updated, effect)
+            }
+          }
         }
         Some(other) => {
           trace_marker(
