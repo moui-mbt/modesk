@@ -109,6 +109,43 @@ test "clipboard change persists bounded JSON history and sends notification" {
 }
 
 ///|
+test "clipboard change event captures text without a timer poll" {
+  let fake = @services.FakeAppServices::new()
+  fake.set_text_file("history.json", "missing")
+  let controls = @services.WindowControlSource::new()
+  controls.set_capabilities(@services.WindowControlCapabilities::all())
+  let config = Config::new(
+    history_path="history.json",
+    poll_ms=500.0,
+    history_limit=2,
+  )
+  let event = @services.ClipboardChangeEvent::new(
+    kind=@services.ClipboardChangeKind::Text,
+    text=Some("event-token"),
+  )
+  let model = dispatch(
+    Model::new(config=config),
+    ClipboardChanged(event),
+    fake,
+    controls,
+    () => (),
+  )
+  assert_eq(model.history, ["event-token"])
+  assert_eq(model.sequence, 1)
+  assert_eq(model.clipboard_status, "Changed: captured clipboard text")
+  assert_eq(model.notification_status, "Delivered: modesk-clipboard-1")
+  let duplicate = dispatch(
+    model,
+    ClipboardChanged(event),
+    fake,
+    controls,
+    () => (),
+  )
+  assert_eq(duplicate.history, ["event-token"])
+  assert_eq(duplicate.sequence, 1)
+}
+
+///|
 test "clipboard history click writes text back and updates the model" {
   let fake = @services.FakeAppServices::new()
   let controls = @services.WindowControlSource::new()
@@ -154,8 +191,8 @@ test "tray Open requests visibility while Quit runs the quit effect" {
     quit,
   )
   assert_true(opened.visible)
-  assert_true(opened.window_status.contains("Show intent unavailable"))
-  assert_true(controls.drain().is_empty())
+  assert_true(opened.window_status.contains("Show intent: show queued"))
+  assert_eq(controls.drain(), [@services.WindowControlRequest::Show])
   let quit_event = @services.TrayEvent::new(
     id=@app.TRAY_ITEM_ID,
     kind=Action,
@@ -220,8 +257,8 @@ test "global shortcut minimizes when visible and reports show gap when hidden" {
   )
   assert_true(collect_effect_messages(none2).is_empty())
   assert_true(shown.visible)
-  assert_true(shown.window_status.contains("Show intent unavailable"))
-  assert_true(controls.drain().is_empty())
+  assert_true(shown.window_status.contains("Show intent: show queued"))
+  assert_eq(controls.drain(), [@services.WindowControlRequest::Show])
 }
 
 ///|
@@ -256,6 +293,7 @@ test "global shortcut registration failures never report success" {
 test "notification open action requests visibility and dismissed stays passive" {
   let fake = @services.FakeAppServices::new()
   let controls = @services.WindowControlSource::new()
+  controls.set_capabilities(@services.WindowControlCapabilities::all())
   let config = Config::new()
   let base = {
     ..Model::new(config=config),
@@ -275,7 +313,8 @@ test "notification open action requests visibility and dismissed stays passive" 
     () => (),
   )
   assert_true(opened.visible)
-  assert_true(opened.window_status.contains("Show intent unavailable"))
+  assert_true(opened.window_status.contains("Show intent: show queued"))
+  assert_eq(controls.drain(), [@services.WindowControlRequest::Show])
   assert_true(collect_effect_messages(none).is_empty())
   let dismissed_event = @services.NotificationEvent::new(
     id="modesk-clipboard-1",

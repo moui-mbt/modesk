@@ -60,6 +60,7 @@ pub(all) struct Model {
   shortcut_events_available : Bool
   notification_events_available : Bool
   timer_available : Bool
+  clipboard_events_available : Bool
 }
 
 ///|
@@ -78,6 +79,7 @@ pub(all) enum Msg {
   TrayEventReceived(@services.TrayEvent)
   GlobalShortcutEventReceived(@services.GlobalShortcutEvent)
   NotificationEventReceived(@services.NotificationEvent)
+  ClipboardChanged(@services.ClipboardChangeEvent)
 }
 
 ///|
@@ -104,6 +106,7 @@ pub fn Model::new(config~ : Config = Config::new()) -> Model {
     shortcut_events_available: false,
     notification_events_available: false,
     timer_available: false,
+    clipboard_events_available: false,
   }
 }
 
@@ -160,17 +163,28 @@ fn request_window_show(
   controls : @services.WindowControlSource,
   reason : String,
 ) -> String {
-  trace_marker(
-    "MODESK_LIMIT",
-    "window_show reason=" +
-    reason +
-    " minimize_cap=" +
-    controls.can_minimize().to_string() +
-    " restore_only=" +
-    (controls.can_maximize() || controls.can_toggle_fullscreen()).to_string() +
-    " detail=WindowControlSource has no show/unminimize intent; restore clears maximize/fullscreen only",
-  )
-  "Show intent unavailable (MoUI lacks show/unminimize)"
+  match controls.show() {
+    @services.WindowControlShowOutcome::Queued => {
+      trace_marker(
+        "MODESK_TRACE window_show",
+        "reason=" + reason + " show_queued=true can_show=" + controls.can_show().to_string(),
+      )
+      "Show intent: show queued"
+    }
+    @services.WindowControlShowOutcome::Unavailable => {
+      trace_marker(
+        "MODESK_LIMIT",
+        "window_show reason=" +
+        reason +
+        " can_show=" +
+        controls.can_show().to_string() +
+        " minimize_cap=" +
+        controls.can_minimize().to_string() +
+        " detail=WindowControlSource show() returned Unavailable; host lacks show capability",
+      )
+      "Show intent unavailable (host lacks show/unminimize)"
+    }
+  }
 }
 
 ///|
@@ -208,7 +222,7 @@ fn show_window(
   let combined = { ..model, visible: true, window_status: status, }
   note_event(
     combined,
-    reason + " -> visible intent requested (MoUI show gap)",
+    reason + " -> visible intent requested (show queued or unavailable)",
   )
 }
 
@@ -299,6 +313,8 @@ pub fn program(
     shortcut_events_available: option_is_some(platform.global_shortcut_events()),
     notification_events_available: option_is_some(platform.notification_events()),
     timer_available: option_is_some(timer),
+    clipboard_events_available: platform.clipboard_events().availability() ==
+      @services.ClipboardChangeAvailability::Available,
   }
   @moui.Program::new_with_environment(
     init=() => {
@@ -316,7 +332,9 @@ pub fn program(
         " notification_events=" +
         initial.notification_events_available.to_string() +
         " timer=" +
-        initial.timer_available.to_string(),
+        initial.timer_available.to_string() +
+        " clipboard_events=" +
+        initial.clipboard_events_available.to_string(),
       )
       (initial, initial_effects(services, config))
     },
@@ -370,6 +388,20 @@ fn subscriptions(
       )
     None => ()
   }
+  // Host clipboard-change events (MoUI #172) are the primary capture path
+  // when the host installed a listener; the timer poll below remains as a
+  // fallback for hosts without change events. The event subscription itself
+  // no-ops when availability is Unavailable, so subscribing unconditionally
+  // is safe.
+  items.push(
+    platform
+      .clipboard_events()
+      .subscription(
+        map=event => ClipboardChanged(event),
+        key="modesk:clipboard-change-events",
+        label="MoDesk clipboard change events",
+      ),
+  )
   match timer {
     Some(source) =>
       items.push(
@@ -784,6 +816,7 @@ pub fn update_program(
       global_shortcut_event_received(model, event, controls)
     NotificationEventReceived(event) =>
       notification_event_received(model, event, controls)
+    ClipboardChanged(event) => clipboard_changed(model, event, services)
   }
 }
 
@@ -804,143 +837,170 @@ fn poll_clipboard(
 }
 
 ///|
+fn clipboard_changed(
+  model : Model,
+  event : @services.ClipboardChangeEvent,
+  services : @services.AppServices,
+) -> (Model, @moui.Effect[Msg]) {
+  // Only text events carry a capturable payload; image/other formats have no
+  // text snapshot, so fall back to a fresh read to observe the current state.
+  match event.kind {
+    @services.ClipboardChangeKind::Text => {
+      match event.text {
+        Some(text) => clipboard_text_captured(model, text, services)
+        None => poll_clipboard(model, services)
+      }
+    }
+    _ => poll_clipboard(model, services)
+  }
+}
+
+///|
 fn clipboard_read_completed(
   model : Model,
   result : @services.ServiceTaskResult[String],
   services : @services.AppServices,
 ) -> (Model, @moui.Effect[Msg]) {
   match result {
-    Success(text) => {
-      if text == model.last_clipboard_text {
-        return (
-          {
-            ..model,
-            clipboard_read_in_flight: false,
-            clipboard_status: "Polling: clipboard unchanged",
-            last_clipboard_error: "",
-          },
-          @moui.Effect::none(),
-        )
-      }
-      let next_sequence = model.sequence + 1
-      let notification_id = "modesk-clipboard-" +
-        next_sequence.to_string()
-      let history = history_add(
-        model.history,
-        text,
-        model.history_limit,
-      )
-      let changed = text.trim().to_owned() != ""
-      let updated = note_event(
-        {
-          ..model,
-          clipboard_read_in_flight: false,
-          clipboard_status: if changed {
-            "Changed: captured clipboard text"
-          } else {
-            "Changed: clipboard cleared"
-          },
-          notification_status: "Requested: " + notification_id,
-          history,
-          sequence: next_sequence,
-          last_clipboard_text: text,
-          last_clipboard_error: "",
-        },
-        if changed {
-          "clipboard changed -> history #" +
-          next_sequence.to_string() +
-          ": " +
-          preview_text(text, 60)
-        } else {
-          "clipboard cleared -> notification #" +
-          next_sequence.to_string()
-        },
-      )
-      trace_marker(
-        "MODESK_EVENT clipboard_read",
-        "changed=true sequence=" +
-        next_sequence.to_string() +
-        " item_chars=" +
-        text.to_array().length().to_string() +
-        " history_count=" +
-        history.length().to_string(),
-      )
-      trace_marker(
-        "MODESK_TRACE notification_request",
-        "id=" +
-        notification_id +
-        " reason=clipboard-changed action=open",
-      )
-      let persist_effect = services
-        .files()
-        .write_text(model.history_path, encode_history(history))
-        .effect(map=result => HistoryPersistCompleted(result))
-      let notification = @services.NotificationRequest::new(
-        id=notification_id,
-        title="MoDesk clipboard changed",
-        body=if changed {
-          "Saved to history #" +
-          next_sequence.to_string() +
-          ": " +
-          preview_text(text, 80)
-        } else {
-          "Clipboard cleared; history was not changed"
-        },
-        actions=[
-          @services.NotificationAction::new(
-            id=NOTIFICATION_ACTION_OPEN,
-            label="Open MoDesk",
-          ),
-        ],
-      )
-      let notify_effect = services
-        .platform()
-        .notifications()
-        .notify(notification)
-        .effect(map=result => NotificationCompleted(notification_id, result))
-      (updated, @moui.Effect::batch([persist_effect, notify_effect]))
-    }
-    Failure(error) => {
-      let failure_key = error.code + ":" + error.message
-      let changed_error = failure_key != model.last_clipboard_error
-      let base = {
+    Success(text) => clipboard_text_captured(model, text, services)
+    Failure(error) => clipboard_read_failed(model, error)
+    Cancelled => clipboard_read_cancelled(model)
+  }
+}
+
+///|
+fn clipboard_text_captured(
+  model : Model,
+  text : String,
+  services : @services.AppServices,
+) -> (Model, @moui.Effect[Msg]) {
+  if text == model.last_clipboard_text {
+    return (
+      {
         ..model,
         clipboard_read_in_flight: false,
-        clipboard_status: "Unavailable: " + error.code + ": " + error.message,
-        last_clipboard_error: failure_key,
-      }
-      if changed_error {
-        trace_marker(
-          "MODESK_UNAVAILABLE clipboard_read",
-          "code=" + error.code + " message=" + error.message,
-        )
-        (
-          note_event(
-            base,
-            "clipboard read unavailable: " + error.code + " - " + error.message,
-          ),
-          @moui.Effect::none(),
-        )
+        clipboard_status: "Unchanged: clipboard text matches last capture",
+        last_clipboard_error: "",
+      },
+      @moui.Effect::none(),
+    )
+  }
+  let next_sequence = model.sequence + 1
+  let notification_id = "modesk-clipboard-" + next_sequence.to_string()
+  let history = history_add(model.history, text, model.history_limit)
+  let changed = text.trim().to_owned() != ""
+  let updated = note_event(
+    {
+      ..model,
+      clipboard_read_in_flight: false,
+      clipboard_status: if changed {
+        "Changed: captured clipboard text"
       } else {
-        (base, @moui.Effect::none())
-      }
-    }
-    Cancelled => {
-      let failure_key = "cancelled"
-      let changed_error = failure_key != model.last_clipboard_error
-      let base = {
-        ..model,
-        clipboard_read_in_flight: false,
-        clipboard_status: "Cancelled",
-        last_clipboard_error: failure_key,
-      }
-      if changed_error {
-        trace_marker("MODESK_RESULT clipboard_read", "outcome=Cancelled")
-        (note_event(base, "clipboard read cancelled"), @moui.Effect::none())
-      } else {
-        (base, @moui.Effect::none())
-      }
-    }
+        "Changed: clipboard cleared"
+      },
+      notification_status: "Requested: " + notification_id,
+      history,
+      sequence: next_sequence,
+      last_clipboard_text: text,
+      last_clipboard_error: "",
+    },
+    if changed {
+      "clipboard changed -> history #" +
+      next_sequence.to_string() +
+      ": " +
+      preview_text(text, 60)
+    } else {
+      "clipboard cleared -> notification #" + next_sequence.to_string()
+    },
+  )
+  trace_marker(
+    "MODESK_EVENT clipboard_read",
+    "changed=true sequence=" +
+    next_sequence.to_string() +
+    " item_chars=" +
+    text.to_array().length().to_string() +
+    " history_count=" +
+    history.length().to_string(),
+  )
+  trace_marker(
+    "MODESK_TRACE notification_request",
+    "id=" + notification_id + " reason=clipboard-changed action=open",
+  )
+  let persist_effect = services
+    .files()
+    .write_text(model.history_path, encode_history(history))
+    .effect(map=result => HistoryPersistCompleted(result))
+  let notification = @services.NotificationRequest::new(
+    id=notification_id,
+    title="MoDesk clipboard changed",
+    body=if changed {
+      "Saved to history #" +
+      next_sequence.to_string() +
+      ": " +
+      preview_text(text, 80)
+    } else {
+      "Clipboard cleared; history was not changed"
+    },
+    actions=[
+      @services.NotificationAction::new(
+        id=NOTIFICATION_ACTION_OPEN,
+        label="Open MoDesk",
+      ),
+    ],
+  )
+  let notify_effect = services
+    .platform()
+    .notifications()
+    .notify(notification)
+    .effect(map=result => NotificationCompleted(notification_id, result))
+  (updated, @moui.Effect::batch([persist_effect, notify_effect]))
+}
+
+///|
+fn clipboard_read_failed(
+  model : Model,
+  error : @services.ServiceError,
+) -> (Model, @moui.Effect[Msg]) {
+  let failure_key = error.code + ":" + error.message
+  let changed_error = failure_key != model.last_clipboard_error
+  let base = {
+    ..model,
+    clipboard_read_in_flight: false,
+    clipboard_status: "Unavailable: " + error.code + ": " + error.message,
+    last_clipboard_error: failure_key,
+  }
+  if changed_error {
+    trace_marker(
+      "MODESK_UNAVAILABLE clipboard_read",
+      "code=" + error.code + " message=" + error.message,
+    )
+    (
+      note_event(
+        base,
+        "clipboard read unavailable: " + error.code + " - " + error.message,
+      ),
+      @moui.Effect::none(),
+    )
+  } else {
+    (base, @moui.Effect::none())
+  }
+}
+
+///|
+fn clipboard_read_cancelled(model : Model) -> (Model, @moui.Effect[Msg]) {
+  let failure_key = "cancelled"
+  let changed_error = failure_key != model.last_clipboard_error
+  let base = {
+    ..model,
+    clipboard_read_in_flight: false,
+    clipboard_status: "Cancelled",
+    last_clipboard_error: failure_key,
+  }
+  if changed_error {
+    trace_marker("MODESK_RESULT clipboard_read", "outcome=Cancelled")
+    (note_event(base, "clipboard read cancelled"), @moui.Effect::none())
+  } else {
+    (base, @moui.Effect::none())
   }
 }
 
@@ -1048,7 +1108,7 @@ fn global_shortcut_event_received(
       "global shortcut Ctrl+Shift+D",
     )
     (
-      note_event(updated, "Ctrl+Shift+D event -> show unavailable in MoUI"),
+      note_event(updated, "Ctrl+Shift+D event -> show intent requested"),
       @moui.Effect::none(),
     )
   }

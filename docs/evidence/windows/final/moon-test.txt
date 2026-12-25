@@ -1,0 +1,204 @@
+Warning: [0035]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\build.mbtx:213:11 ]
+     │
+ 213 │       let define = package_pair.1
+     │           ───┬──  
+     │              ╰──── Warning (reserved_keyword): The word `define` is reserved for possible future use. Please consider using another name.
+─────╯
+Warning: [0035]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\build.mbtx:222:18 ]
+     │
+ 222 │           "-D" + define + "=1 " + cflags,
+     │                  ───┬──  
+     │                     ╰──── Warning (reserved_keyword): The word `define` is reserved for possible future use. Please consider using another name.
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia_renderer\build.mbtx:123:26 ]
+     │
+ 123 │ fn should_configure_skia(opts : RendererOpts) -> Bool {
+     │                          ──┬─  
+     │                            ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0001]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:313:4 ]
+     │
+ 313 │ fn read_file_text(path : String) -> String {
+     │    ───────┬──────  
+     │           ╰──────── Warning (unused_value): Unused function 'read_file_text'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:357:28 ]
+     │
+ 357 │ fn reject_legacy_link_mode(opts : Opts) -> Unit {
+     │                            ──┬─  
+     │                              ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:418:21 ]
+     │
+ 418 │ fn release_platform(opts : Opts) -> String {
+     │                     ──┬─  
+     │                       ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:446:17 ]
+     │
+ 446 │ fn release_arch(opts : Opts) -> String {
+     │                 ──┬─  
+     │                   ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:461:19 ]
+     │
+ 461 │ fn release_config(opts : Opts) -> String {
+     │                   ──┬─  
+     │                     ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:478:19 ]
+     │
+ 478 │ fn skia_link_mode(opts : Opts) -> String {
+     │                   ──┬─  
+     │                     ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:487:26 ]
+     │
+ 487 │ fn skia_prebuild_enabled(opts : Opts) -> Bool {
+     │                          ──┬─  
+     │                            ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:532:18 ]
+     │
+ 532 │ fn native_target(opts : Opts) -> Bool {
+     │                  ──┬─  
+     │                    ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:704:16 ]
+     │
+ 704 │ fn gpu_enabled(opts : Opts, platform : String) -> Bool {
+     │                ──┬─  
+     │                  ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:731:22 ]
+     │
+ 731 │ fn paragraph_enabled(opts : Opts) -> Bool {
+     │                      ──┬─  
+     │                        ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Warning: [0002]
+     ╭─[ C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui_skia\build.mbtx:739:23 ]
+     │
+ 739 │ fn paragraph_required(opts : Opts) -> Bool {
+     │                       ──┬─  
+     │                         ╰─── Warning (unused_value): Unused variable 'opts'
+─────╯
+Error: failed to build c stub wzzc-dev/moui/backend/linux linux_atspi_host.c (native): "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64\cl.exe" /FoC:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\test\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.obj /IC:\Users\chuang\.moon\include /Z7 /c /std:c11 /bigobj /utf-8 /wd4819 /nologo /Od C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c /MT
+io_unix.c
+epoll.c
+c_buffer.c
+openssl.c
+kqueue.c
+runtime.c
+fd_util.c
+iocp.c
+env.c
+io_windows.c
+dir.c
+event_bus.c
+watch_kqueue.c
+watch_inotify.c
+utf.c
+stdio.c
+watch_inotify.c
+signal.c
+fs.c
+watch_kqueue.c
+process.c
+thread_pool.c
+epoll.c
+schannel.c
+stub.c
+socket.c
+io_unix.c
+sync_io.c
+kqueue.c
+backtrace.c
+tty.c
+stub.c
+watch_windows.c
+dir.c
+watch_windows.c
+stub.c
+stub.c
+openssl.c
+event_bus.c
+linux_atspi_host.c
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1594): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1595): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1596): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1597): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1598): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1599): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1600): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1601): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1602): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1603): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1604): error C2055: 应输入形参表，而不是类型表
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\linux\linux_atspi_host.c(1606): error C2055: 应输入形参表，而不是类型表
+iocp.c
+linux_associations.c
+linux_autostart.c
+process.c
+stdio.c
+linux_print.c
+fs.c
+linux_single_instance.c
+stub.c
+io_windows.c
+linux_timer_host.c
+linux_service_host.c
+signal.c
+linux_system_extras.c
+cursor_shape_protocol_native.c
+native_backend.c
+xdg_decoration_protocol_native.c
+xdg_shell_protocol_native.c
+stub.c
+thread_pool.c
+native_wayland.c
+native_x11.c
+socket.c
+stub.c
+schannel.c
+fs_native.c
+linux_clock_host.c
+win32_timer_host.c
+windows_clipboard_events.cpp
+windows_present.cpp
+windows_power_management.cpp
+native_monitor.c
+win32_service_host.c
+native_window.c
+windows_autostart.cpp
+windows_associations.cpp
+windows_display_info.cpp
+windows_global_shortcuts.cpp
+windows_single_instance.cpp
+windows_print.cpp
+windows_tray.cpp
+windows_system_volume.cpp
+windows_accessibility_host.cpp
+C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\__msvc_ostream.hpp(781): warning C4530: 使用了 C++ 异常处理程序，但未启用展开语义。请指定 /EHsc
+C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\__msvc_ostream.hpp(781): note: 模板实例化上下文(最早的实例化上下文)为
+C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\.mooncakes\wzzc-dev\moui\backend\windows\windows_accessibility_host.cpp(181): note: 查看对正在编译的函数 模板 实例化“std::basic_ostream<char,std::char_traits<char>> &std::operator <<<std::char_traits<char>>(std::basic_ostream<char,std::char_traits<char>> &,const char *)”的引用
+  正在创建库 C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\test\app\app.internal_test.lib 和对象 C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\test\app\app.internal_test.exp
+  正在创建库 C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\test\app\app.blackbox_test.lib 和对象 C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\test\app\app.blackbox_test.exp
+windows_notifications.cpp
+windows_share.cpp
+  正在创建库 C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\test\windows_skia\windows_skia.internal_test.lib 和对象 C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\test\windows_skia\windows_skia.internal_test.exp
+  正在创建库 C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\test\windows_skia\windows_skia.blackbox_test.lib 和对象 C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\test\windows_skia\windows_skia.blackbox_test.exp
+TEST_EXIT=1

@@ -1,0 +1,10 @@
+MODESK_TRACE init tray=MoDesk actions=Open,Quit shortcut=Ctrl+Shift+D history_path=C:\Users\chuang\modesk-hist-test.json poll_ms=250 history_limit=8 tray_events=true shortcut_events=true notification_events=false timer=true clipboard_events=true
+MODESK_RESULT tray_set outcome=Failure code=platform-error message=Windows tray item could not be created
+MODESK_RESULT shortcut_register outcome=Registered shortcut=Ctrl+Shift+D
+MODESK_RESULT history_load outcome=Failure code=unavailable message=file does not exist
+Windows renderer route: presenter_route=skia-hybrid; surface_route=direct3d-gpu; surface_gpu=true; gpu_context=available; present_kind=host-gpu-surface; dimensions=976x736
+MODESK_UNAVAILABLE clipboard_read code=unavailable message=clipboard does not contain text
+MODESK_EVENT clipboard_read changed=true sequence=1 item_chars=42 history_count=1
+MODESK_TRACE notification_request id=modesk-clipboard-1 reason=clipboard-changed action=open
+MODESK_RESULT history_persist outcome=Failure code=unavailable message=file write failed
+MODESK_RESULT notification_send outcome=Failure id=modesk-clipboard-1 code=unavailable message=Windows toast action buttons are not supported; send without actions
