@@ -1,0 +1,17 @@
+MODESK_TRACE init tray=MoDesk actions=Open,Quit shortcut=Ctrl+Shift+D history_path=C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\history.json poll_ms=250 history_limit=8 tray_events=true shortcut_events=true notification_events=false timer=true clipboard_events=true
+MODESK_RESULT tray_set outcome=Failure code=platform-error message=Windows tray item could not be created
+MODESK_RESULT shortcut_register outcome=Registered shortcut=Ctrl+Shift+D
+MODESK_RESULT history_load outcome=Failure code=unavailable message=file does not exist
+Windows renderer route: presenter_route=skia-hybrid; surface_route=direct3d-gpu; surface_gpu=true; gpu_context=available; present_kind=host-gpu-surface; dimensions=978x744
+MODESK_UNAVAILABLE clipboard_read code=unavailable message=clipboard does not contain text
+MODESK_EVENT clipboard_read changed=true sequence=1 item_chars=40 history_count=1
+MODESK_TRACE notification_request id=modesk-clipboard-1 reason=clipboard-changed action=open
+MODESK_RESULT history_persist outcome=Failure code=unavailable message=file write failed
+MODESK_RESULT notification_send outcome=Failure id=modesk-clipboard-1 code=unavailable message=Windows toast action buttons are not supported; send without actions
+MODESK_EVENT global_shortcut id=modesk-toggle shortcut=Ctrl+Shift+D
+MODESK_TRACE window_hide reason=global shortcut Ctrl+Shift+D minimize_queued=true
+MODESK_EVENT global_shortcut id=modesk-toggle shortcut=Ctrl+Shift+D
+MODESK_TRACE window_show reason=global shortcut Ctrl+Shift+D show_queued=true can_show=true
+MODESK_TRACE clipboard_write source=history item_chars=40
+MODESK_RESULT clipboard_write outcome=Success item_chars=40
+
