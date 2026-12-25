@@ -22,8 +22,8 @@ system_menu 等不在范围内的能力。
 
 ## 起手与环境
 
-脚手架由本机可用的 `moui` CLI `0.11.2` 通过 `moui new --template counter` 生成，
-依赖为 `wzzc-dev/moui@0.11.2`，渲染器为 Skia；当前 manifest 的平台是 Linux
+脚手架最初由本机可用的 `moui` CLI `0.11.2` 通过 `moui new --template counter` 生成，
+当前依赖固定为 `wzzc-dev/moui@0.11.3`，渲染器为 Skia；当前 manifest 的平台是 Linux
 （native Skia 入口）与 Web（wasm-gc 入口）。起手前已阅读本地 MoUI 检出的
 `docs/getting-started.md`、`docs/app-templates.md`，并将
 `/home/chuang/Code/MoUI` 的 `main` 以 `git pull --ff-only` 更新到

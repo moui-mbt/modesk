@@ -37,7 +37,7 @@ Windows 真机证据，尤其是 MoUI 当前 `degraded` 的三项缺口：tray �
 ## 1. 准备 Windows 入口
 
 先在 Windows 真机 clone/pull 已推送的 `moui-mbt/modesk`，确认 CLI 可用且依赖固定
-在 `wzzc-dev/moui@0.11.2`：
+在 `wzzc-dev/moui@0.11.3`：
 
 ```powershell
 git clone https://github.com/moui-mbt/modesk.git

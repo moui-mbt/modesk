@@ -3,7 +3,7 @@
   "id": "modesk_spike",
   "title": "MoDesk",
   "module": "moui-mbt/modesk",
-  "mouiVersion": "0.11.2",
+  "mouiVersion": "0.11.3",
   "renderer": "skia",
   "platforms": [
     "web",
