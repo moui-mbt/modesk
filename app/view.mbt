@@ -104,7 +104,7 @@ pub fn view(
             align=Center,
           ),
           text(
-            "Desktop-services evidence probe · MoUI 0.11.2 · poll " +
+            "Desktop-services evidence probe · MoUI 0.11.3 · poll " +
             model.poll_ms.to_int().to_string() +
             " ms · history limit " +
             model.history_limit.to_string(),
