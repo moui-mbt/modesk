@@ -1,0 +1,5 @@
+﻿start 2026-12-25T15:55:21.0132883+08:00
+pid_16996_running=False
+get-clipboard=[MODESK_CLIPBOARD_RERUN3_TOKEN_2026-12-25]
+match_rerun3_token=True
+done 2026-12-25T15:55:21.1147488+08:00
