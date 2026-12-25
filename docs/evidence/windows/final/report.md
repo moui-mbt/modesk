@@ -26,8 +26,8 @@ with the timer poll retained as fallback.
 | Capability | Windows real-machine result | Method / independent observation | Evidence |
 | --- | --- | --- | --- |
 | Tray | **unavailable** | `tray.set` fails at runtime: `MODESK_RESULT tray_set outcome=Failure code=platform-error message=Windows tray item could not be created`. UIA found 0 `ToolbarWindow32` elements (no tray icon discoverable); no icon to click, so physical menu/Open/Quit could not be attempted. | `app-stdout.txt`, `uia-modesk.txt`, `uia-shortpath.txt`, `uia-tray.txt`, `screen-live-1106.png` |
-| Global shortcut | **partial** | Registration: `MODESK_RESULT shortcut_register outcome=Registered shortcut=Ctrl+Shift+D` (UIA: `Registered: Ctrl+Shift+D`). Owner physically pressed Ctrl+Shift+D twice (PID 22220, 11:47 run, no redirected log): live UIA shows `intent: Show intent: show queued` and the window restored visible (`iconic=False`), so the second trigger (show) is directly observed; the intermediate minimize was not independently observed and no `window_hide`/`window_show` log lines exist for the owner run. | `app-stdout.txt`, `owner-physical-uia.txt`, `owner-physical-window.png`, `owner-physical-screen.png` |
-| Clipboard | **partial** | Capture: 11 external tokens in-memory via change events (UIA: `clipboard changed -> history #11: MODESK_CLIPBOARD_NATIVE_KILO_2026-12-25`). Copy back: owner physically clicked `Copy back #1 · MODESK_RESULT`; independent `Get-Clipboard` readback returned exactly `MODESK_RESULT` — write-back pass. JSON persistence still fails every time (`file write failed`); no `history.json` ever created, so schema/restart remain unverified. | `clipboard-external.txt`, `clipboard-native8.txt`, `uia-modesk.txt`, `owner-physical-uia.txt`, `owner-physical-clipboard-readback.txt`, `owner-physical-window.png`, `app-stdout.txt`, `fsprobe-env-s1.txt` |
+| Global shortcut | **partial** | Registration: `MODESK_RESULT shortcut_register outcome=Registered shortcut=Ctrl+Shift+D` (UIA: `Registered: Ctrl+Shift+D`). Owner physically pressed Ctrl+Shift+D twice (PID 22220, 11:47 run, no redirected log): live UIA shows `intent: Show intent: show queued` and the window restored visible (`iconic=False`); a 12:02 re-check shows the event list with both `Ctrl+Shift+D event -> hide intent requested (minimize)` and `-> show intent requested`. A redirected-log rerun is left running (PID 16996) awaiting the owner's physical press so `window_hide`/`window_show` log lines can be captured; until then, no log lines exist for the physical cycle. | `app-stdout.txt`, `owner-physical-uia.txt`, `owner-rerun/owner-rerun-state-before.txt`, `owner-rerun/owner-rerun-before-window.png`, `owner-rerun/owner-rerun3-state-started.txt`, `owner-rerun/owner-rerun-stdout.txt` |
+| Clipboard | **partial** | Capture: 11 external tokens in-memory via change events (UIA: `clipboard changed -> history #11: MODESK_CLIPBOARD_NATIVE_KILO_2026-12-25`). Copy back: owner physically clicked `Copy back #1 · MODESK_RESULT`; independent `Get-Clipboard` readback returned exactly `MODESK_RESULT` — write-back pass. `Poll clipboard now` only reads (`read_text`), never writes back; only `Copy back #N` buttons write. JSON persistence still fails every time (`file write failed`); no `history.json` ever created, so schema/restart remain unverified. A redirected-log instance (PID 16996) awaits a fresh physical `Copy back #N` click for a `clipboard_write` log line. | `clipboard-external.txt`, `clipboard-native8.txt`, `uia-modesk.txt`, `owner-physical-uia.txt`, `owner-physical-clipboard-readback.txt`, `owner-rerun/owner-rerun3-state-started.txt`, `app-stdout.txt`, `fsprobe-env-s1.txt` |
 | Notification send | **unavailable** | Every capture request fails with the expected action-button rejection: `MODESK_RESULT notification_send outcome=Failure ... Windows toast action buttons are not supported; send without actions`. The `open` action was kept in the request; no toast is shown. | `app-stdout.txt`, `notification.txt`, `uia-shortpath.txt` |
 | Toast click/action | **unverified** | No toast existed to click (send is rejected above); no packaged COM activator and no registered AUMID; `notification_events` source is `None` on Windows 0.11.3, so there is no event-delivery path to observe. | `notification.txt`, `app-stdout.txt` |
 | Window show/unminimize (#171) | **partial** (drifted from doc) | 0.11.3 ships `WindowControlSource::show()` / `can_show()`; the host publishes show capability. UIA: `show/unminimize=true`; unit tests assert `WindowControlRequest::Show` is queued. No physical minimize/restore cycle was performed, so the live hide→show path is unproven. | `uia-shortpath.txt`, `moon-test-app.txt` |
@@ -93,6 +93,57 @@ directly observed via the queued-show intent and the restored visible window;
 the first trigger (hide/minimize) is inferred from that state transition but
 not independently observed, and no log lines exist for this run. This is not
 counted as a full pass.
+
+### Second owner keypress (2026-12-25, session 1, PID 22220, re-checked 12:02)
+
+The owner pressed `Ctrl+Shift+D` again on the same still-running no-log
+instance. The worker re-captured the live state at 12:02:34
+(`owner-rerun/owner-rerun-state-before.txt`,
+`owner-rerun/owner-rerun-before-window.png`,
+`owner-rerun/owner-rerun-before-screen.png`). The window is up and not
+minimized: `iconic=False`, `visible=True`, `GetWindowRect` 51,51–1074,788,
+`MBWWindowClass`, `Window intent: visible`, caption
+`intent: Show intent: show queued`. The visible event list now explicitly
+contains both transitions:
+
+- `• Ctrl+Shift+D event -> hide intent requested (minimize)`
+- `• global shortcut Ctrl+Shift+D -> visible intent requested (show queued or unavailable)`
+- `• Ctrl+Shift+D event -> show intent requested`
+
+plus `• history item clicked: MODESK_RESULT` and
+`• clipboard writeback succeeded: MODESK_RESULT`, and `Get-Clipboard` still
+returns `MODESK_RESULT `. So the hide→show cycle is now visible in the app's
+own event log text (the `window_status`/event-list UI), though still without
+the underlying `MODESK_TRACE window_hide` / `MODESK_TRACE window_show`
+stdout lines for this instance, because it has no redirected log. The
+verdict remains **partial** until a redirected-log run captures those lines.
+
+### Redirected-log rerun (2026-12-25, session 1) — first attempt conflicted
+
+To obtain `window_hide`/`window_show` log lines, the worker launched a second
+instance with stdout/stderr redirected (PID 9256, 12:02:46, same env:
+`MODESK_HISTORY_PATH=...final\history.json`, poll 250 ms, limit 8). While the
+original instance (PID 22220) was still running, the second instance reported
+`Global shortcut: Conflict: Ctrl+Shift+D already owned` and
+`MODESK_RESULT shortcut_register outcome=Conflict shortcut=Ctrl+Shift+D`
+(`owner-rerun/owner-rerun-stdout.txt`, `owner-rerun/owner-rerun-state-started.txt`).
+Both instances were then closed cleanly via `CloseMainWindow` (exit code 0,
+`owner-rerun/owner-rerun-close-both.txt`; the flushed first-attempt log shows
+only startup lines). A fresh single-instance redirected run was started immediately afterwards
+(PID 19352, 12:03:40) and registered `Registered: Ctrl+Shift+D`, but it
+exited on its own at 12:04:04 with code `-1073741819` (0xC0000005) before any
+owner input — its flushed stdout is empty
+(`owner-rerun/owner-rerun2-debug.txt`, `owner-rerun2-stdout.txt`). A third
+single-instance redirected run was started at 12:04:29 (PID 16996) and is
+still running at the time of writing; its state at 12:04:40 shows
+`Window intent: visible`, `Global shortcut: Registered: Ctrl+Shift+D`,
+`History path: ...final\history.json` (`owner-rerun/owner-rerun3-state-started.txt`,
+`owner-rerun/owner-rerun3-started-window.png`). **This instance is left running
+and waiting on the owner** to physically press `Ctrl+Shift+D` twice and click
+a `Copy back #N` button; see "Waiting on the owner" below. (A fresh instance
+starts with an empty in-memory history because `history.json` was never
+persisted, so the owner should first copy some text in another app to
+populate a `Copy back #N` button, or use an existing entry if one appears.)
 
 ## Clipboard
 
@@ -168,6 +219,39 @@ the same UIA dump still shows
 `• history persistence unavailable: unavailable - file write failed`, so the
 JSON persistence / schema / restart gap remains open.
 
+### Clarification: `Poll clipboard now` does not write back
+
+The owner initially thought `Poll clipboard now` was the write-back control.
+It is not. `Poll clipboard now` sends `PollClipboard`, which calls
+`services.clipboard().read_text()` only — it reads the current system
+clipboard and captures it into history; it never writes anything to the
+clipboard (`app/app.mbt:824-837`, `poll_clipboard`). The real write-back
+control is the clipboard-history button labeled
+`Copy back #N · <token>` (for example `Copy back #1 · MODESK_RESULT`), which
+sends `ClipboardWriteRequested(text)` and calls
+`services.clipboard().write_text(text)` (`app/app.mbt:695-730`). Clicking
+`Poll clipboard now` can therefore never produce a
+`MODESK_RESULT clipboard_write outcome=Success` line; only a `Copy back #N`
+click can. The write-back pass above was from a `Copy back #1` click, not
+from polling.
+
+## Waiting on the owner (redirected-log rerun, PID 16996)
+
+A single-instance MoDesk with stdout/stderr redirected is running in session 1
+(PID 16996, started 12:04:29, logs to be written on clean exit to
+`docs/evidence/windows/final/owner-rerun/owner-rerun3-stdout.txt` /
+`owner-rerun3-stderr.txt`). It registered `Ctrl+Shift+D` and shows the
+`Copy back #1 · MODESK_RESULT` button. The worker is **waiting for the owner**
+to physically (1) press `Ctrl+Shift+D` twice — minimize, then restore — and
+(2) click a `Copy back #N · <token>` history button (not `Poll clipboard now`),
+then close the window normally so the buffered stdout flushes. Only after
+that can `MODESK_EVENT global_shortcut`, `MODESK_TRACE window_hide`,
+`MODESK_TRACE window_show`, `MODESK_TRACE clipboard_write` and
+`MODESK_RESULT clipboard_write` be captured from a log file; no scripted or
+synthetic input was used. Until then the Global shortcut verdict stays
+**partial** and the Clipboard write-back verdict rests on the no-log owner run
+above (pass via independent `Get-Clipboard` match).
+
 ## Notifications
 
 Every clipboard capture requests a notification with an `open` action and gets
@@ -225,11 +309,11 @@ there is no packaged COM activator, the AUMID is not registered, and the
 
 1. Tray icon creation (`Windows tray item could not be created`) — MoUI Windows
    host. Until it works, tray menu L3 cannot be attempted.
-2. A redirected-log rerun of the physical steps (owner run had no stdout/stderr
-   redirection, so no `window_hide`/`window_show`/`clipboard_write` log lines
-   exist for it) — would require the owner to press Ctrl+Shift+D and click Copy
-   back once more under a logging launch. The UIA/screenshot/readback evidence
-   already captured stands as the physical record for this round.
+2. Redirected-log capture of `window_hide`/`window_show`/`clipboard_write`
+   log lines — a logging instance (PID 16996) is running and waiting on the
+   owner to press Ctrl+Shift+D twice and click a `Copy back #N` button, then
+   close the window. The UIA/screenshot/readback evidence already captured
+   stands as the physical record for this round.
 3. History persistence `file write failed` inside the MoDesk process while the
    identical write succeeds standalone — MoUI Windows file-service finding.
 4. Toast send with action buttons / COM activator / AUMID registration /

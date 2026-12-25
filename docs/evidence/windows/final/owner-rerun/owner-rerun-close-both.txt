@@ -1,0 +1,7 @@
+﻿closing 2026-12-25T12:03:15.9974111+08:00
+pid=22220 CloseMainWindow=True
+pid=22220 exited code= 2026-12-25T12:03:16.1128520+08:00
+pid=9256 CloseMainWindow=True
+pid=9256 exited code= 2026-12-25T12:03:16.1798627+08:00
+remaining MoDesk processes: none
+done
