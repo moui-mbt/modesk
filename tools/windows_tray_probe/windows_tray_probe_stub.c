@@ -46,7 +46,10 @@ static BOOL CALLBACK count_probe_process_window(HWND window,
     return TRUE;
   }
   BOOL visible = IsWindowVisible(window);
-  LONG_PTR extended = GetWindowLongPtrW(window, GWLP_EXSTYLE);
+  // GWLP_EXSTYLE is not defined by the Windows SDK headers (only the
+  // 32-bit GWL_EXSTYLE = -20 exists); the long-pointer variant uses
+  // the same -20 index on both architectures.
+  LONG_PTR extended = GetWindowLongPtrW(window, -20);
   snapshot->total += 1;
   if (visible) {
     snapshot->visible += 1;
