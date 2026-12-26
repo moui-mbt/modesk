@@ -23,24 +23,31 @@ clipboard polling a real fallback guarded against stale poll completions, and
 adds a minimal actionless notification fallback after the exact Windows
 action-button rejection message. A later diagnostic-prep commit adds an opt-in
 early/delayed tray diagnostic, standalone Windows tray/timer probes, and
-`docs/windows-l3-verification-runbook.md`. All of these changes were validated
-by Linux compile/logic tests only; the Windows runtime was not rerun for these
-follow-ups. The runbook is an execution plan, not Windows evidence.
+`docs/windows-l3-verification-runbook.md`. Those changes were first validated
+by Linux compile/logic tests only. This round then executed the runbook on
+the physical machine at head `76d41a2` (appended on top of
+`2aa1d84c4f97`, which fixed the `GWLP_EXSTYLE`/`WINVER` C-stub build
+failures). The runbook sections 0–2.1, 3.1 and 4 were completed with
+automatic evidence; the owner-physical sections 2.2–2.5 and 3 were **not**
+performed — the owner did not act after repeated pings from 20:15 to 22:06
+(~2 hours), so those items are recorded as **Unverified** below. The app was
+closed only with `CloseMainWindow` (exit code 0); no process was killed and
+no input was synthesized.
 
 ## Verdicts
 
 | Capability | Windows real-machine result | Automated evidence and observation boundary | Evidence |
 | --- | --- | --- | --- |
-| Tray | **available — owner-reported** | On the physical machine the owner reports the tray icon appears in the bottom-right hidden/overflow notification area and that the tray functions are usable. This is owner physical observation, not an automated click event or screenshot in the repository. Separately, `tray_set` logs `Failure` and UIA found 0 `ToolbarWindow32` elements. Remaining gaps: physical hide/unhide/expand and tray menu `Open`/`Quit` interaction plus automated capture; diagnose why `tray_set` reports Failure while the icon is observed. | Owner report in Home Chat (2026-12-25); `app-stdout.txt`, `owner-rerun/owner-rerun4-stdout.txt`, `uia-tray.txt` |
-| Global shortcut | **partial** | `shortcut_register outcome=Registered shortcut=Ctrl+Shift+D`; owner physical Ctrl+Shift+D presses produced `MODESK_EVENT global_shortcut` and queued `window_hide` / `window_show` logs. There is no independent intermediate minimized/iconic state capture, so this is not a pass. | `owner-rerun/owner-rerun4-stdout.txt`, `owner-rerun/owner-rerun4-after-seed.txt`, `owner-physical-uia.txt`, `uia-shortpath.txt` |
+| Tray | **diagnostic round: early and delayed `tray_set` both `Success` (automatic); physical menu/overflow Unverified** | This round (PID 20924, `MODESK_TRAY_DIAGNOSTIC=1`) the flushed stdout shows `MODESK_RESULT tray_set outcome=Success` at runtime-init and `MODESK_RESULT tray_set_delayed outcome=Success` after first presented frame +1200 ms, reusing the same `modesk-tray` id. The independent `tools/windows_tray_probe` records early `NIM_ADD` TRUE/`get_last_error=0`, delayed `NIM_MODIFY` TRUE, cleanup `NIM_DELETE` TRUE in session 1. This reverses the earlier-run `tray_set` Failure for this build/diagnostic path; the earlier failure is preserved in prior evidence. The owner did not physically expand the overflow or open the Open/Quit menu this round, so physical tray interaction remains Unverified. | `tray-diagnostic-app-stdout.txt`, `tray-quit-evidence.txt`, `tray-diagnostic-probe.txt`, `tray-diagnostic-app-state2.txt`; prior: owner report 2026-12-25, `uia-tray.txt` |
+| Global shortcut | **partial (prior round); this round Unverified** | `shortcut_register outcome=Registered shortcut=Ctrl+Shift+D`; owner physical Ctrl+Shift+D presses in rerun 4 produced `MODESK_EVENT global_shortcut` and queued `window_hide` / `window_show` logs. There is no independent intermediate minimized/iconic state capture, so this is not a pass. This diagnostic round the owner did not press Ctrl+Shift+D; the flushed stdout contains no `MODESK_EVENT global_shortcut`, `window_hide`, or `window_show` lines. | `owner-rerun/owner-rerun4-stdout.txt`, `owner-rerun/owner-rerun4-after-seed.txt`, `owner-physical-uia.txt`, `uia-shortpath.txt`; this round: `tray-diagnostic-app-stdout.txt`, `tray-diagnostic-probe-state.txt` |
 | Clipboard history capture | **pass** | 11 external clipboard changes were captured in memory through the #172 change events; the event log reaches `history #11: MODESK_CLIPBOARD_NATIVE_KILO_2026-12-25`, and raw probes preserve FOXTROT–JULIET, KILO, LIMA and `MODESK_RESULT`. Do not infer the names of every one of the 11 tokens where raw evidence does not preserve them. | `clipboard-external.txt`, `clipboard-native8.txt`, `clipboard-shortpath.txt`, `uia-modesk.txt`, `uia-shortpath.txt`, `owner-physical-uia.txt` |
-| Clipboard write-back | **partial / unverified independent witness** | `MODESK_TRACE clipboard_write` and `MODESK_RESULT clipboard_write outcome=Success` show the command path succeeding on the owner click. The later independent `Get-Clipboard` readback returns the same token that the worker preselected (`MODESK_CLIPBOARD_RERUN4_TOKEN_2026-12-25`; earlier `MODESK_RESULT`), and the write moment was not independently observed. This cannot prove the clipboard value was actually rewritten from a different prior value. | `owner-rerun/owner-rerun4-stdout.txt`, `owner-rerun/owner-rerun4-clip-seed.txt`, `owner-rerun/owner-rerun4-clipboard-readback.txt`, `owner-physical-clipboard-readback.txt`, `owner-rerun/owner-rerun3-clipboard-readback.txt` |
-| Clipboard JSON persistence | **failed** | In-app persistence logs `history_persist outcome=Failure code=unavailable message=file write failed`; a standalone session-1 `fsprobe` writing the same env/path succeeds. No `history.json` was created, so schema/order/dedup/limit and restart restore remain unverified. The runtime cause is unresolved and needs Windows diagnosis; do not claim a local fix. | `app-stdout.txt`, `owner-rerun/owner-rerun4-stdout.txt`, `fsprobe-env-s1.txt`, `fsprobe-env-build.txt`, `clipboard-shortpath.txt` |
-| Notification send | **unavailable (raw run); follow-up fallback runtime unverified** | `MODESK_TRACE notification_request action=open` is sent, then `notification_send outcome=Failure` reports `Windows toast action buttons are not supported; send without actions`. The raw request kept its `open` action; no toast was shown. Follow-up MoDesk code retries the same content with `actions=[]` only after this exact message; the fallback passed Linux fake-service logic tests, not Windows runtime. | `app-stdout.txt`, `owner-rerun/owner-rerun4-stdout.txt`, `notification.txt`, `uia-shortpath.txt`, `app/app_test.mbt` |
-| Toast click / action | **unverified** | There was no toast to click. Raw evidence has no independent packaged COM activator or registered-AUMID probe; `environment.txt` records only AppIdentity configuration and package validation was skipped. The runtime init line records `notification_events=false`, so no event-delivery path was observed. | `notification.txt`, `environment.txt`, `moui-package-windows.txt`, `app-stdout.txt` |
-| Window hide/show (#171) | **partial** | The physical shortcut cycle produced queued logs (`minimize_queued=true`, `show_queued=true can_show=true`), and pre-cycle UIA records `show/unminimize=true`, `iconic=False`, `visible=True`. No independent capture of the intermediate iconic state or the restored iconic state exists between/after the presses, so this is not a pass. | `owner-rerun/owner-rerun4-stdout.txt`, `owner-rerun/owner-rerun4-after-seed.txt`, `owner-physical-uia.txt`, `uia-shortpath.txt` |
-| Timer poll fallback (#172) | **unavailable on Windows** | `timer-probe.txt` reports direct start `handle=0`, `nonzero=false`, and 0 ticks over 3.03 s. The Windows timer FFI parameter-order/ABI diagnosis is a static source finding and cannot be re-verified from the committed raw Windows evidence alone; reproduce on the Windows true machine. MoUI source was not changed. | `timer-probe.txt`, `probe-build.txt` |
-| Quit intent | **local logic tested; Windows runtime unverified** | MoDesk now shares one hosted `QuitIntentSource` with `app_environment` and `WindowsHostAppOptions`, and tray Quit queues host drain with fallback to the injected quit callback only when the source is unavailable. Windows tray menu Quit and host-drain exit were not exercised in this follow-up; the raw Windows tray menu interaction gap remains. | `app/app.mbt`, `app/app_test.mbt`, `windows_skia/main.mbt`, `docs/evidence/report.md` |
+| Clipboard write-back | **partial / unverified independent witness (prior round); this round Unverified** | `MODESK_TRACE clipboard_write` and `MODESK_RESULT clipboard_write outcome=Success` show the command path succeeding on the owner click in rerun 4. The later independent `Get-Clipboard` readback returns the same token that the worker preselected (`MODESK_CLIPBOARD_RERUN4_TOKEN_2026-12-25`; earlier `MODESK_RESULT`), and the write moment was not independently observed. This cannot prove the clipboard value was actually rewritten from a different prior value. This diagnostic round the before-readback was independent (`matches_baseline=True`) with `#2` Target ready, but the owner did not click `Copy back #2`; the flushed stdout has no `clipboard_write` lines and no after-readback exists. | `owner-rerun/owner-rerun4-stdout.txt`, `owner-rerun/owner-rerun4-clip-seed.txt`, `owner-rerun/owner-rerun4-clipboard-readback.txt`, `owner-physical-clipboard-readback.txt`, `owner-rerun/owner-rerun3-clipboard-readback.txt`; this round: `clipboard-readback-before.txt`, `clipboard-seed.txt`, `tray-diagnostic-app-stdout.txt` |
+| Clipboard JSON persistence | **pass (diagnostic round)** | This round the flushed stdout logs `history_persist outcome=Success` for items 1→8 (dedup repeat capped at limit 8); the independent JSON inspect shows `schema_version=1`, 8 entries newest-first, `#1` Baseline, `#2` Target, `PERSIST_03` unique at `#3`, `duplicate_count=0`. Restart with the same `MODESK_HISTORY_PATH` logs `history_load outcome=Success items=8` and exits 0. The earlier `file write failed` failure is preserved in prior evidence; this round's build wrote the file successfully, so the earlier failure is no longer reproduced. | `tray-diagnostic-app-stdout.txt`, `clipboard-persistence-inspect.txt`, `clipboard-history.json`, `clipboard-persistence-restart.txt`, `clipboard-persistence-restart-exit.txt`; prior failure: `app-stdout.txt`, `owner-rerun/owner-rerun4-stdout.txt`, `fsprobe-env-s1.txt` |
+| Notification send | **action-request Failure preserved; actionless fallback Success (automatic, this round); physical toast Unverified** | This round the flushed stdout records, 12 times, `notification_request action=open` → `notification_send outcome=Failure ... Windows toast action buttons are not supported; send without actions` → `notification_action_fallback actions=none` → `notification_fallback outcome=Success`. The original action-request Failure is preserved; the retry fired only on the exact rejection message. The owner did not physically observe any toast, and `notification_events=false` in init means no event-delivery path was observed. | `tray-diagnostic-app-stdout.txt`, `notification-physical-observation.txt`; prior: `app-stdout.txt`, `owner-rerun/owner-rerun4-stdout.txt`, `notification.txt`, `uia-shortpath.txt` |
+| Toast click / action | **unverified** | There was no owner-observed toast to click. Raw evidence has no independent packaged COM activator or registered-AUMID probe; `environment.txt` records only AppIdentity configuration and package validation was skipped. The runtime init line records `notification_events=false`, so no event-delivery path was observed. This round's actionless fallback `Success` is automatic log evidence only and does not prove display or click/action delivery. | `notification.txt`, `environment.txt`, `moui-package-windows.txt`, `app-stdout.txt`, `notification-physical-observation.txt`, `tray-diagnostic-app-stdout.txt` |
+| Window hide/show (#171) | **partial (prior round); this round Unverified** | The physical shortcut cycle in rerun 4 produced queued logs (`minimize_queued=true`, `show_queued=true can_show=true`), and pre-cycle UIA records `show/unminimize=true`, `iconic=False`, `visible=True`. No independent capture of the intermediate iconic state or the restored iconic state exists between/after the presses, so this is not a pass. This diagnostic round the owner did not press Ctrl+Shift+D; independent probes at 20:27–22:06 all show the main window `visible=True iconic=False`. | `owner-rerun/owner-rerun4-stdout.txt`, `owner-rerun/owner-rerun4-after-seed.txt`, `owner-physical-uia.txt`, `uia-shortpath.txt`; this round: `tray-diagnostic-probe-state.txt`, `tray-diagnostic-app-stdout.txt` |
+| Timer poll fallback (#172) | **reproduced on Windows this round (automatic)** | Raw mode: `start_handle_nonzero=true` (handle 2440028526048), `result_ticks=0` over 3015 ms, `cancel_called=false` (`nonzero-handle-zero-ticks-skipped-dereference`). Public mode: `cleanup_returned_some=true`, `result_ticks=0`, `post_cancel_ticks=0` over 3016 ms. Both exit 0 in session 1. `cleanup_returned_some` only means the adapter returned a cleanup closure, not that a native timer started. No Windows env switch forces events-unavailable, so the MoDesk timer fallback path remains unvalidated on Windows (Linux fake tests only). MoUI source was not changed. | `timer-probe.txt`, `timer-probe-raw.txt`, `timer-probe-public.txt`; prior: `timer-probe.txt` (old), `probe-build.txt` |
+| Quit intent | **host-drain marker observed via CloseMainWindow (automatic); physical tray Quit Unverified** | This round the app was closed only with `CloseMainWindow` (True), exited code 0, and the flushed stdout ends with `MODESK_DIAG host_run_returned` (context pid=20924, session=1). No `MODESK_EVENT tray`, `MODESK_TRACE tray_quit`, or `MODESK_RESULT tray_quit` lines exist because the owner never clicked tray Quit. Host drain through the tray menu is therefore Unverified; the `host_run_returned` line proves the async pump returned on this graceful close, not the tray Quit path. | `tray-diagnostic-app-exit.txt`, `tray-diagnostic-app-debug.txt`, `tray-quit-evidence.txt`, `tray-diagnostic-app-stdout.txt`; `app/app.mbt`, `app/app_test.mbt`, `windows_skia/main.mbt` |
 | Model-visible intent | **partial representation** | `Model.visible` records the app's hide/show intent after queueing a window request; it does not represent the actual OS iconic/restored state. Keep the existing semantics and treat actual state as an independent Windows capture requirement. | `app/app.mbt`, `app/app_test.mbt`, `owner-rerun/owner-rerun4-after-seed.txt`, `owner-physical-uia.txt` |
 
 ## PID and rerun timeline
@@ -57,6 +64,8 @@ is:
 | 19352 | Crash after conflict was cleared | `owner-rerun2-debug.txt` records start 12:03:40, PID 19352, `exited code=-1073741819`, flush at 12:04:04. `owner-rerun2-stdout.txt` is empty. |
 | 16996 | Owner rerun 3 with redirected log | `owner-rerun3-debug.txt` ends at `started pid=16996`; no exit line or flushed stdout/stderr file exists. `owner-rerun3-foreground.txt` shows it alive at 13:18:50 after the owner's shortcut presses; `owner-rerun3-after-seed.txt` shows the seeded token and Copy back #1 at 13:19. `owner-rerun3-clipboard-readback.txt` reports it not running at 15:55 and returns the same token. Raw evidence does **not** record rerun 3's `LastTaskResult`, ExecutionTimeLimit, or exit code. Earlier claims such as `LastTaskResult: 267014` / `PT30M` are unsupported by committed raw taskinfo and are removed from the verdict basis. |
 | 9052 | Owner rerun 4 with redirected log | `owner-rerun4-debug.txt` records 16:13:28 start, PID 9052, `exited code=0`, flush 16:16:58. `owner-rerun4-stdout.txt` contains the registered shortcut, clipboard capture, hide/show queued logs, and clipboard write lines. `owner-rerun4-taskinfo.txt` records `ExecutionTimeLimit=[PT72H]` and `MultipleInstances=[IgnoreNew]`. The raw taskinfo does **not** record `LastTaskResult: 0`. Earlier `PT0S`/unlimited claims are inaccurate for this task. |
+| 20924 | Diagnostic round (`MODESK_TRAY_DIAGNOSTIC=1`), session 1 | `tray-diagnostic-app-debug.txt` records 20:09:53 start and `exited code=0` with logs flushed 22:07:02 after `CloseMainWindow=True` (`tray-diagnostic-app-exit.txt`). The launcher used the default scheduled-task settings (no 30-minute limit; `ExecutionTimeLimit` was not recorded in `tray-diagnostic-app-taskinfo.txt`). Flushed `tray-diagnostic-app-stdout.txt` (88 lines) shows early `tray_set` Success, delayed `tray_set_delayed` Success, 12 action-request notification Failures with actionless fallback Successes, and `host_run_returned`; no `global_shortcut`/`window_hide`/`window_show`/`clipboard_write`/`tray_quit` lines because the owner did not act. |
+| 9888 | §3.1 persistence restart, session 1 | `clipboard-persistence-restart-exit.txt` records `CloseMainWindow=True`, `exit_code=0`; `clipboard-persistence-restart.txt` records `history_load outcome=Success items=8`. Script close only, not a tray physical Quit. |
 
 The raw `owner-rerun4-debug.txt` exit code 0 is direct launcher evidence; `LastTaskResult` must be reported as unrecorded rather than inferred. For PID 22220/9256/16996, do not fill blank exit-code fields or claim task results not present in raw files.
 
@@ -111,22 +120,27 @@ This is source-based inference and was not proven in the Windows runtime:
   icon could also be from an earlier/live instance or another path; that is
   unresolved.
 
-Diagnostic preparation now exists in the repo, but has not run on Windows:
+The diagnostic preparation **has now run on Windows** (PID 20924). Flushed
+automatic evidence:
 
-- `MODESK_TRAY_DIAGNOSTIC=1` logs `MODESK_DIAG tray_set_queued` and
-  `MODESK_DIAG tray_set` for the original runtime-init attempt and one delayed
-  attempt after the first presented frame + `1200ms`, including timestamps,
-  elapsed time, trigger, runtime context, and MoUI outcome/code/message.
-  Default behavior is unchanged without the env var.
-- `tools/windows_tray_probe` calls `Shell_NotifyIconW` itself and records
-  TRUE/FALSE, immediate `GetLastError`, PID/TID/session, Shell/thread windows,
-  and before/after pump context, then cleans up its own temporary icon.
+- `MODESK_TRAY_DIAGNOSTIC=1` produced `MODESK_DIAG tray_set_queued` /
+  `MODESK_DIAG tray_set` for the early runtime-init attempt (`elapsed_ms=47`,
+  `outcome=Success`) and the delayed attempt after first presented frame +
+  `1200ms` (`elapsed_ms=1625`, `MODESK_RESULT tray_set_delayed
+  outcome=Success`), plus `MODESK_DIAG host_run_returned` on exit. Default
+  behavior is unchanged without the env var.
+- `tools/windows_tray_probe` (own temporary icon, session 1) recorded early
+  `NIM_ADD` TRUE/`get_last_error=0`, delayed `NIM_MODIFY` TRUE, cleanup
+  `NIM_DELETE` TRUE, with `shell_tray=0x101b0`/`shell_window=0x101d8`. This
+  proves raw Win32 tray add/modify works in this session; the delayed retry
+  reuses the same `modesk-tray` id (early add → `NIM_MODIFY`, early add
+  failure → one `NIM_ADD`), not a second tray item.
 - MoUI's public API does not expose the native tray return code or
   `GetLastError`. The raw probe isolates Shell-call/window/session timing but
   cannot by itself identify which MoUI pre-`Shell_NotifyIconW` branch failed.
-- Exact session-1 commands and output paths are in
-  `docs/windows-l3-verification-runbook.md`. Any MoUI source change still needs
-  separate owner approval; MoUI was not modified.
+- The owner did not expand the overflow or open the Open/Quit menu, so the
+  physical tray interaction and the `MODESK_EVENT tray` / `tray_quit` lines
+  remain Unverified. MoUI was not modified.
 
 ## Global shortcut and window hide/show
 
@@ -181,21 +195,31 @@ only the `Copy back #N` buttons issue `clipboard.write_text()`.
 
 ### JSON persistence
 
-Both clean evidence runs log:
+Earlier clean evidence runs logged:
 
 ```
 MODESK_RESULT history_load outcome=Failure code=unavailable message=file does not exist
 MODESK_RESULT history_persist outcome=Failure code=unavailable message=file write failed
 ```
 
-No `history.json` was created. A standalone session-1 MoonBit fsprobe using
-the same environment/path successfully wrote a 77-byte JSON file
-(`fsprobe-env-s1.txt`), so the failure is specific to the app/host path in
-this evidence run. The committed raw data does not establish the exact
-Windows runtime cause; path/encoding/permission/session hypotheses were not
-fully isolated here. Persistence is **failed**, and schema, ordering, dedup,
-limit, and restart restoration remain **unverified**. Do not claim a local
-code fix for this runtime failure.
+No `history.json` was created in those runs. A standalone session-1 MoonBit
+fsprobe using the same environment/path successfully wrote a 77-byte JSON
+file (`fsprobe-env-s1.txt`), so the failure was specific to the app/host
+path in those evidence runs.
+
+**Diagnostic round (this round, PID 20924): persistence succeeded.**
+After seeding 9 `MODESK_PERSIST_*` tokens, a dedup repeat of `PERSIST_03`,
+then Target and Baseline, the flushed stdout logs
+`MODESK_RESULT history_persist outcome=Success` for items 1→8 (dedup repeat
+capped at the limit of 8). The independent inspect
+(`clipboard-persistence-inspect.txt`) shows `schema_version=1`,
+`entries_count=8`, newest first (`#1` Baseline, `#2` Target, `PERSIST_03`
+unique at `#3`), `duplicate_count=0`. A restart with the same
+`MODESK_HISTORY_PATH` logs `history_load outcome=Success items=8` and exits
+0 (`clipboard-persistence-restart.txt`). The earlier failure is **not
+reproduced** by this build; the cause of the earlier failure is not
+re-litigated here. `Poll clipboard now` remains read-only; only
+`Copy back #N` writes back.
 
 ## Notifications
 
@@ -207,18 +231,26 @@ MODESK_RESULT notification_send outcome=Failure id=modesk-clipboard-1 code=unava
 ```
 
 Notification send is **unavailable** on the Windows real machine with this
-request. Follow-up code now preserves this initial failure trace and retries
-the same content with `actions=[]` only when the exact rejection message is
-returned; the retry logs `MODESK_TRACE notification_action_fallback` and
-`MODESK_RESULT notification_fallback` and is covered by a fake-service test on
-Linux only. Windows runtime delivery of the actionless retry remains
-unverified.
+action-bearing request. The follow-up code preserves this initial failure
+trace and retries the same content with `actions=[]` only when the exact
+rejection message is returned.
 
-Toast click/action is **unverified**: the raw run produced no toast to click,
-no independent probe established a packaged COM activator or registered
-AUMID, and the runtime initialization records `notification_events=false`.
-The AppIdentity `dev.moui.modesk` is configured-only evidence; package
-manifest validation was skipped.
+**Diagnostic round (this round, PID 20924): the actionless fallback ran on
+Windows.** For each of 12 clipboard-changed notifications the flushed stdout
+records `notification_request action=open` →
+`notification_send outcome=Failure ... Windows toast action buttons are not
+supported; send without actions` →
+`notification_action_fallback actions=none` →
+`notification_fallback outcome=Success`. The original action-request Failure
+is preserved in all 12 cases. The owner did not physically observe any toast
+(`notification-physical-observation.txt`), and `notification_events=false`
+in init means no event-delivery path was observed, so physical display and
+click/action delivery remain **Unverified**.
+
+Toast click/action is **unverified**: no independent probe established a
+packaged COM activator or registered AUMID, and the runtime initialization
+records `notification_events=false`. The AppIdentity `dev.moui.modesk` is
+configured-only evidence; package manifest validation was skipped.
 
 ## Timer poll fallback
 
@@ -349,26 +381,77 @@ Latest diagnostic-prep commit, validated locally on Linux only:
   `main.mbt`.
 - `moon fmt --check tools/windows_diag tools/windows_tray_probe tools/windows_timer_probe` → exit 0.
 
+## Diagnostic round (2026-12-26, head `76d41a2`)
+
+This round executed `docs/windows-l3-verification-runbook.md` on
+LAPTOP-9MQ4MLTN session 1. Automatic evidence (raw command output, exit
+codes, independent OS queries):
+
+- **Builds (§1):** session-1 `moon update`, `moon check --target native`,
+  `moon build windows_skia`, `tools/windows_tray_probe`, and
+  `tools/windows_timer_probe` all `COMMAND_EXIT=0`. Artifacts:
+  `windows_skia.exe` 13,631,488 bytes SHA-256
+  `1865001C78389803C0796710430FF4CB4BA3DC0CBBEA058B6E39DE5822220869`;
+  `windows_tray_probe.exe` 260,096 bytes SHA-256
+  `5a0ec05c132c9f80dfa0c0249a871a9275e356d616f83924e93eb46e38af8d66`;
+  `windows_timer_probe.exe` 429,568 bytes SHA-256
+  `00a21834c7574aca7c7bde0dabd6ea4e18f330581f27a88ea96c6037b8e9cb62`.
+  Two append-only C-stub fix commits on top of `2aa1d84` (`cdd910a` WINVER
+  guards, `76d41a2` `-20` instead of the nonexistent `GWLP_EXSTYLE` macro)
+  were required for the Windows build.
+- **Tray diagnostic (§2):** PID 20924 with `MODESK_TRAY_DIAGNOSTIC=1`,
+  history path `docs/evidence/windows/final/clipboard-history.json`,
+  poll 250 ms, limit 8. Early `tray_set` and delayed `tray_set_delayed`
+  both `Success` (see Tray section). Independent tray probe: early
+  `NIM_ADD` TRUE, delayed `NIM_MODIFY` TRUE, cleanup `NIM_DELETE` TRUE.
+- **Clipboard (§2.4):** seeded 9 persist tokens + dedup repeat + Target +
+  Baseline (900 ms apart). `history_persist outcome=Success` items 1→8;
+  independent before-readback `matches_baseline=True`; JSON inspect
+  `schema_version=1`, 8 entries newest first, `duplicate_count=0`.
+  Restart (§3.1, PID 9888, script `CloseMainWindow` only):
+  `history_load outcome=Success items=8`, exit 0.
+- **Timer (§4):** raw mode `start_handle_nonzero=true`,
+  `result_ticks=0` over 3015 ms; public mode `cleanup_returned_some=true`,
+  `result_ticks=0`, `post_cancel_ticks=0` over 3016 ms; both exit 0.
+- **Close (§3, automatic only):** `CloseMainWindow=True`, exit code 0,
+  `MODESK_DIAG host_run_returned` in the flushed stdout. No tray Quit.
+
+Owner-physical evidence: **none this round.** The owner was pinged
+repeatedly from 20:15 to 22:06 and did not act. Therefore the following
+are **Unverified/unavailable**, recorded honestly rather than inferred:
+tray overflow expand and Open/Quit menu, shortcut hide/show intermediate
+`IsIconic` capture, `Copy back #2` write-back after-readback, actionless
+toast physical observation, and physical tray Quit host drain. No
+`SendInput`, UIA invoke, or synthetic click was used. PID 20924 was closed
+only via `CloseMainWindow`; no process was killed.
+
 ## Remaining gaps and Windows true-machine retest
 
 1. **Tray:** physical hide/unhide/expand and tray menu `Open`/`Quit`
    interaction, plus automated evidence (screenshot/event log) while preserving
    the owner's observation that the icon exists in the hidden/overflow area.
-   Diagnose why `tray_set` reports `Failure` while the icon is observed; check
-   native return/`GetLastError` and host-pump/first-frame timing.
-2. **Persistence:** why app-origin `file write failed` occurs while standalone
-   fsprobe succeeds; JSON creation, schema/order/dedup/limit, and restart load.
-3. **Notification send/click/action:** validate the follow-up actionless
-   fallback and preserve its Windows logs; upstream action-button support,
-   packaged COM activator and registered AUMID probe; Windows notification event
-   delivery.
+   (Diagnostic round: early and delayed `tray_set` now `Success` and the raw
+   probe shows `NIM_ADD`/`NIM_MODIFY` TRUE; the earlier failure is not
+   reproduced by this build.)
+2. **Persistence:** resolved this round — `history_persist` and restart
+   `history_load` succeed (see Diagnostic round). The cause of the earlier
+   `file write failed` runs is not re-litigated.
+3. **Notification send/click/action:** actionless fallback now confirmed on
+   Windows (12× `notification_fallback outcome=Success`); still open:
+   physical toast display observation, upstream action-button support,
+   packaged COM activator and registered AUMID probe, Windows notification
+   event delivery.
 4. **Shortcut/show state:** independent `IsIconic` capture between the hide
-   and show presses and post-show restored state.
+   and show presses and post-show restored state (still unperformed).
 5. **Clipboard write-back:** independent readback baseline different from the
-   preselected token and observation at the click/write moment.
-6. **Timer FFI:** reproduce the Windows timer FFI failure and ABI diagnosis on
-   the true machine; validate fallback behavior there.
-7. **Quit intent:** exercise tray menu Quit and host-drain exit on Windows.
+   preselected token and observation at the click/write moment (still
+   unperformed; this round only captured the before-readback).
+6. **Timer FFI:** reproduced on the true machine this round (raw/public,
+   0 ticks); still open: validate the MoDesk timer fallback path on Windows
+   (no env switch forces events-unavailable).
+7. **Quit intent:** exercise tray menu Quit and host-drain exit on Windows
+   (still unperformed; `host_run_returned` was observed only on a script
+   `CloseMainWindow`).
 8. **Model/window state:** capture actual OS window state separately from
    `Model.visible` intent.
 

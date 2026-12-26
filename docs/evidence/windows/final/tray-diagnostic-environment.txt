@@ -1,0 +1,15 @@
+﻿timestamp=2026-12-26T20:09:53.3656244+08:00
+host=LAPTOP-9MQ4MLTN
+user=chuang
+launcher_pid=12572
+launcher_session_id=1
+repo=C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3
+branch=wzzc-dev/modesk-windows-l3
+head=76d41a291e2c44d32a5a112f172e2de14c095a66
+parent=cdd910a229f3ee6e95ff921b23f31dafe44b4ad0
+app_exe=C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\windows_skia\windows_skia.exe
+app_exe_sha256=1865001C78389803C0796710430FF4CB4BA3DC0CBBEA058B6E39DE5822220869
+MODESK_TRAY_DIAGNOSTIC=1
+MODESK_HISTORY_PATH=C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\clipboard-history.json
+MODESK_CLIPBOARD_POLL_MS=250
+MODESK_HISTORY_LIMIT=8

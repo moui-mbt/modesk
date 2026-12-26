@@ -1,0 +1,7 @@
+﻿timestamp=2026-12-26T22:07:02.0709855+08:00
+pid=20924
+CloseMainWindow=True
+WaitForExit(60000)=True
+exit_code=
+independent_process_alive=False
+note=CloseMainWindow only, no Stop-Process/kill; owner physical Quit was unavailable, so host drain via tray Quit is Unverified

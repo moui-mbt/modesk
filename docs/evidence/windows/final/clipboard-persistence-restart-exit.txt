@@ -1,0 +1,5 @@
+﻿timestamp=2026-12-26T22:08:05.1671943+08:00
+pid=9888
+CloseMainWindow=True
+exit_code=0
+note=script CloseMainWindow only, for load/restart evidence; not a tray physical Quit

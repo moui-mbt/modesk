@@ -1,0 +1,5 @@
+﻿timestamp=2026-12-26T22:08:05.2334812+08:00
+source=PowerShell-session-1-not-MoUI-host-file-service
+path=C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\clipboard-history-powershell-write-probe.json
+exists=True
+bytes=62
