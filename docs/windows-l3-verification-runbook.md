@@ -2,13 +2,25 @@
 
 适用机器：**LAPTOP-9MQ4MLTN**（Windows 11 Pro，交互会话 **1**）。
 PR：moui-mbt/modesk **#2**，分支 `wzzc-dev/modesk-windows-l3`。
-基线父提交：`f96a7b06f956a67067fc3fe4131ef473f9179aa2`。
+PR base `main`：`a9690a074b866d3eeca1c6b4b3b8c27e35d32d0c`；前 8 个提交保持
+不动，到锚点 `2aa1d84c4f9709602dee906c35de1d5960d388eb` 为止。其后三个诊断
+提交已清理署名并保留原 tree/parent 关系：
+`878b91c397186507ef1a48e07f04713b64a2918d` →
+`e16adf14cb8fdc9e934e705b5a3a390530f6c3e0` →
+`a2fcdf2f6d6c4fd1f1a432b5f1bb8391755aae86`；2026-12-26 真机执行时的原
+head `76d41a291e2c44d32a5a112f172e2de14c095a66` 与最后一个提交 tree 相同。
+其上是文档同步提交；后续 owner 物理证据提交应继续追加，不重写已有历史。
 
-本手册只为 Windows 真机采集准备命令；Linux 构建、fake 测试或非 Windows
-stub 输出都不能写成 Windows 运行时结果。当前事实仍是：owner 物理观察到
-overflow 区托盘图标并报告托盘可用，但自动日志记录 `tray_set Failure`；其余
-Windows L3 证据按文末清单待复测。**WinBot 未配对/不可达，不要联系 WinBot，
-也不要使用或回传任何配对 token。**
+本手册定义 Windows 真机采集命令与证据边界；Linux 构建、fake 测试或非 Windows
+stub 输出都不能写成 Windows 运行时结果。2026-12-26 的诊断轮已通过 **Mac Bot
+handoff 交由 WinBot** 在 LAPTOP-9MQ4MLTN session 1 执行自动步骤并取证：early/
+delayed `tray_set` 均为 Success，raw tray probe TRUE/error 0，persistence 与重启
+恢复成功，actionless fallback 自动 Success x12，timer raw/public probe 复现
+0 ticks FFI 缺口，脚本 `CloseMainWindow` 后观察到 `host_run_returned`。
+owner 此前物理观察到 overflow 图标并报告托盘可用；本轮未执行 owner 物理操作，
+因此 tray overflow/Open/Quit、快捷键 hide/show `IsIconic`、`Copy back #2`
+after-readback、物理 toast 显示/点击和托盘菜单 Quit host drain 仍是
+**Unverified**。旧 `tray_set Failure` 本轮未复现，根因仍未证明。
 
 所有截图、日志和 JSON 先保存到：
 
@@ -36,7 +48,8 @@ Windows 11 overflow 区不可靠。不要用脚本 `SendInput`、UIA invoke 或�
 $ErrorActionPreference = "Stop"
 $Repo = "C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3"
 $Branch = "wzzc-dev/modesk-windows-l3"
-$BaseParent = "f96a7b06f956a67067fc3fe4131ef473f9179aa2"
+$BaseMain = "a9690a074b866d3eeca1c6b4b3b8c27e35d32d0c"
+$LegacyAnchor = "2aa1d84c4f9709602dee906c35de1d5960d388eb"
 $Evidence = Join-Path $Repo "docs\evidence\windows\final"
 
 Set-Location $Repo
@@ -45,18 +58,24 @@ git switch $Branch
 git reset --hard origin/$Branch
 
 $Head = (git rev-parse HEAD).Trim()
-$Parent = (git rev-parse HEAD^).Trim()
-if ($Parent -ne $BaseParent) {
-  throw "HEAD^=$Parent, expected $BaseParent"
+git merge-base --is-ancestor $BaseMain $Head
+if ($LASTEXITCODE -ne 0) {
+  throw "$BaseMain is not an ancestor of HEAD=$Head"
 }
+git merge-base --is-ancestor $LegacyAnchor $Head
+if ($LASTEXITCODE -ne 0) {
+  throw "$LegacyAnchor is not an ancestor of HEAD=$Head"
+}
+
 $Head
-$Parent
+git rev-list --reverse --oneline "$BaseMain..$Head"
 git status --short
 ```
 
-确认 `$Head` 与 GitHub PR #2 当前 head 一致、`$Parent` 精确等于
-`f96a7b06f956a67067fc3fe4131ef473f9179aa2`，且 `git status --short` 没有
-待提交改动。不要 force push 或改写旧提交历史。
+确认 `$Head` 与 GitHub PR #2 当前 head 一致、`a9690a074...` 与
+`2aa1d84c4f97...` 都是 HEAD 的祖先、提交链保留前 8 个旧提交及重写后的三个
+诊断提交，且 `git status --short` 没有待提交改动。不要 force push 或改写
+现有提交历史。
 
 必须从交互会话 1 的桌面 PowerShell 启动 GUI 与托盘；agent shell 的会话 0
 不能显示窗口/托盘。若只能从会话 0 触发，请沿用既有 session 1 scheduled task
@@ -556,17 +575,18 @@ raw 输出记录 `start_handle_nonzero/value`、`start_elapsed_ms`、`result_tic
 启用 timer fallback，尚无 Windows env 强制关闭 events 的开关；fallback/race
 逻辑目前只有 Linux fake 测试，不能在 Windows 真机声称已验证 fallback。
 
-## 5. 仍未验证的 Windows L3 清单与对应命令
+## 5. 真机取证状态与对应命令
 
-| 证据项 | 本手册对应命令/路径 | 状态边界 |
+| 证据项 | 本手册对应命令/路径 | 当前状态边界 |
 | --- | --- | --- |
-| Tray 显隐/展开、菜单 Open/Quit、早期失败与延迟重试 | 第 1–3 节；`tray-overflow-*`、`tray-menu-*`、`tray-open-*`、`tray-diagnostic-*` | owner 仅已报告图标存在/可用；自动截图点击与根因仍未验证 |
-| Clipboard JSON persistence 与重启恢复 | 2.4、3.1；`clipboard-history.json`、`clipboard-persistence-*` | 原始轮次失败；需本轮确认写入及重启 load |
-| Notification actionless retry / toast / click | 2.5；`notification-actionless-physical.png`、原始 stdout | actionless runtime delivery 与事件仍待验证 |
-| Shortcut hide/show 中间与恢复后 OS 状态 | 2.2–2.3；`shortcut-*`、`tray-open-state.txt` | 需独立 `IsIconic`/可见性 capture |
-| Clipboard 独立 write-back readback | 2.4；`clipboard-readback-before/after.txt` | 必须从不同 Baseline 变为 Target |
-| Timer FFI 真机复现 | 第 4 节；`timer-probe-*.txt` | raw/public FFI 结果本轮采集；fallback 尚无 Windows 强制场景 |
-| Quit host drain | 第 3 节；`tray-quit-evidence.txt`、`tray-quit-process-exit.txt` | 需物理 Quit + `host_run_returned` 区分 fallback |
+| Tray 物理 overflow/菜单 Open/Quit | 第 2–3 节；`tray-overflow-*`、`tray-menu-*`、`tray-open-*` | 本轮未做 owner 物理操作，仍 Unverified；此前 owner 报告图标存在且可用 |
+| Tray early/delayed 诊断与 raw probe | 第 1–3 节；`tray-diagnostic-*` | 本轮 early/delayed `tray_set` Success，raw `NIM_ADD`/`NIM_MODIFY`/`NIM_DELETE` TRUE、error 0；旧 Failure 未复现，根因未证明 |
+| Clipboard JSON persistence 与重启恢复 | 2.4、3.1；`clipboard-history.json`、`clipboard-persistence-*` | 本轮 pass：items 1–8、schema 1、8 entries、duplicate 0、重启 load 8；旧 failure 未复现 |
+| Notification actionless fallback / 物理 toast / click | 2.5；`notification-physical-observation.txt`、原始 stdout | fallback 自动 Success x12；named action button 仍不可用，物理显示/点击/event delivery 仍 Unverified |
+| Shortcut hide/show 中间与恢复后 OS 状态 | 2.2–2.3；`shortcut-*`、`tray-open-state.txt` | 本轮未按键；仍需 owner 物理 press 与独立 `IsIconic` capture |
+| Clipboard `Copy back #2` after-readback | 2.4；`clipboard-readback-before/after.txt` | 本轮 before readback 匹配 Baseline、`#2` 为 Target；owner 未物理点击，after-readback 仍缺 |
+| Timer raw/public FFI | 第 4 节；`timer-probe-*.txt` | 本轮 raw/public 均 exit 0 但 0 ticks，复现 FFI 缺口；0 ticks 不是通过，fallback 尚无 Windows events-unavailable 路径 |
+| Tray Quit host drain | 第 3 节；`tray-quit-evidence.txt`、`tray-quit-process-exit.txt` | 本轮仅脚本 `CloseMainWindow` exit 0 后观察到 `host_run_returned`；物理托盘 Quit 仍未执行 |
 
 以下项目为**可选/需额外配置**：
 
@@ -577,18 +597,22 @@ raw 输出记录 `start_handle_nonzero/value`、`start_elapsed_ms`、`result_tic
 - Clipboard event 不可用时的 timer fallback 运行时路径：需先在 Windows 环境
   强制/模拟 events unavailable 或提供独立探针，当前只有 Linux fake 测试。
 
-不提交临时脚本/`.review-pr2/`。owner 回传后先保存原始文件，再由 PR owner 决定
-是否整理进仓库；不得伪造 Windows 结果。
+不提交临时脚本/`.review-pr2/`。本轮自动 raw 文件已保存在
+`docs/evidence/windows/final/` 并随证据提交；后续 owner 物理文件按明确来源和
+时间保存，不得伪造 Windows 结果。
 
-## Owner 最短执行顺序
+## Owner 最短执行顺序（本轮后剩余项）
 
-1. 会话 1 PowerShell 第 0 节：fetch/reset PR 分支，确认 `HEAD^=f96a7b06...`。
-2. 第 1 节：构建 `windows_skia`、`windows_tray_probe`、`windows_timer_probe`。
-3. 第 2 节：设置 diagnostic env，启动 app，运行 tray probe，保存环境/PID。
-4. 第 2.2–2.5 节：owner 物理操作 overflow/菜单/Open、Shortcut hide/show、
-   Copy back；同时执行独立 readback、JSON inspect 与截图。
-5. 第 3 节：owner 物理点击托盘 Quit，等待退出，保存 host drain 与进程状态；
-   owner 若需要重启恢复，再执行 3.1。
-6. 第 4 节：会话 1 分别运行 timer raw/public，保存所有原始输出。
-7. 把 `docs/evidence/windows/final/` 下新文件回传；仍未出现的证据保持
-   `unverified`，不得宣称 Windows 全 L3 通过。
+1. 本轮已完成自动步骤：第 0 节 head 核对、第 1 节构建、第 2.1 节 diagnostic
+   app + raw tray probe、2.4 的 persistence 写入/JSON inspect、3.1 重启恢复、
+   第 4 节 raw/public timer probe，以及脚本 `CloseMainWindow` 关闭。
+2. 第 2.2–2.3 节：owner 物理展开/收起 tray overflow、打开菜单并点击 `Open`，
+   保存截图和事件日志；随后物理按两次快捷键，并在中间/恢复后独立采集
+   `IsIconic`/窗口状态。
+3. 第 2.4–2.5 节：owner 物理点击 `Copy back #2` 并立即独立 after-readback；
+   物理观察 toast 显示/点击并保存 event 日志。
+4. 第 3 节：owner 物理点击托盘菜单 Quit，等待退出并保存 `tray_quit`、
+   `host_run_returned`、exit code 和独立进程状态。
+5. 可选额外探针：AUMID 注册与 packaged COM activator；若 owner 决定追查旧
+   persistence failure，则在同 session/env/path 重新隔离 app/host file service。
+6. 仍未出现的证据保持 `Unverified`，不得宣称 Windows 全 L3 通过。

@@ -25,7 +25,10 @@ cannot claim unobserved behavior as a pass.
   source, and send outcomes remain explicit failures when unsupported. After
   MoUI's exact Windows action-button rejection, the app retries the same
   notification content without action buttons; this fallback is locally tested
-  with fake services, not yet verified on Windows runtime.
+  with fake services and ran automatically 12 times on Windows in the
+  2026-12-26 diagnostic round, each returning `notification_fallback
+  outcome=Success`. Named action buttons remain unavailable, and physical toast
+  display/click delivery remains Unverified.
 - **Windows composition root:** `windows_skia/main.mbt` is an explicit entry
   with window controls, a shared clipboard event source, a hosted quit source,
   and configured AppIdentity/AUMID `dev.moui.modesk`; `moui.project.json`
@@ -64,29 +67,30 @@ and AUMID registration / packaged COM activator were not independently probed.
 
 | Capability | Current Windows result | Boundary / remaining gap |
 | --- | --- | --- |
-| Tray | **available — owner-reported** | Owner physically observes the icon in the bottom-right hidden/overflow area and reports tray functionality usable. Automated logs still show `tray_set` Failure and UIA finds 0 `ToolbarWindow32`. Remaining: physical hide/unhide/expand and tray menu Open/Quit interaction plus automated evidence, and diagnose why `tray_set` fails while the icon exists. Opt-in diagnostics, standalone Win32 tray probe, and exact session-1 steps are in `docs/windows-l3-verification-runbook.md`; Windows runtime results have not been collected yet. |
-| Global shortcut | **partial** | Registered and owner physical presses produced `global_shortcut` plus queued hide/show logs; independent intermediate minimized/iconic state capture is missing. |
-| Clipboard capture | **pass** | 11 external changes captured in memory through #172 change events; raw evidence preserves representative tokens and history #11 rather than every token name. |
-| Clipboard write-back | **partial / unverified independent witness** | `clipboard_write outcome=Success` logs exist, but the later independent readback is the same token preselected by the worker, and no write-moment observation exists. |
-| Clipboard JSON persistence | **failed** | App logs `file write failed`; same-env/path standalone fsprobe succeeds, no `history.json`, schema/restart unverified; runtime cause on Windows is unresolved. |
-| Notification send | **unavailable in raw run; fallback runtime unverified** | Raw explicit upstream rejection: `Windows toast action buttons are not supported; send without actions`. Follow-up code retries identical content with `actions=[]` only after that exact message; fake-service logic tests pass on Linux, Windows runtime delivery still unverified. |
-| Toast click/action | **unverified** | No toast/action observed; packaged COM activator and registered AUMID not probed; runtime records `notification_events=false`. |
-| Window hide/show | **partial** | Queued logs and pre-cycle `show/unminimize=true`, but no independent intermediate/restored iconic state capture. |
-| Timer poll fallback | **unavailable on Windows** | Raw timer probe `handle=0`, 0 ticks; Windows timer FFI failure needs true-machine reproduction. The app-side fallback/race logic is locally tested on Linux only. |
-| Quit intent | **local logic tested; Windows runtime unverified** | Code now wires `QuitIntentSource` to host options; tray menu Quit / host-drain exit still needs Windows interaction evidence. |
+| Tray | **diagnostic automatic Success; physical interaction Unverified** | The 2026-12-26 round ran on LAPTOP-9MQ4MLTN session 1 through a Mac Bot handoff to WinBot. PID 20924 recorded early `tray_set outcome=Success` (47 ms) and delayed `tray_set_delayed outcome=Success` (1625 ms); the raw probe recorded `NIM_ADD`/`NIM_MODIFY`/`NIM_DELETE` TRUE and `get_last_error=0`. The earlier `tray_set Failure` was not reproduced this round, and its root cause remains unproven. The earlier owner observation that the hidden/overflow icon exists and is usable remains physical owner-reported evidence. This round the owner did not expand overflow or physically open/use Open/Quit, so those interactions remain Unverified. |
+| Global shortcut | **partial; physical state capture Unverified** | `Registered`; earlier owner physical presses produced `global_shortcut` and queued hide/show logs. The diagnostic round had no shortcut press and no independent intermediate minimized/restored `IsIconic` capture. |
+| Clipboard capture | **pass** | The diagnostic round recorded 12 event-driven `clipboard_read changed=true` captures through #172 change events; the earlier round captured 11 external changes in memory and reached history #11. Raw files preserve representative tokens rather than every token name. |
+| Clipboard write-back | **partial / unverified independent witness** | Earlier `clipboard_write outcome=Success` logs exist, but readback returned the preselected token and did not witness a rewrite. This round independently confirmed `before` readback matched Baseline, with `Target` at `#2`; the owner did not click `Copy back #2`, so there is no write line or after-readback proving Baseline→Target. |
+| Clipboard JSON persistence | **pass (diagnostic round)** | PID 20924 logged `history_persist outcome=Success` for items 1–8; independent JSON inspection showed `schema_version=1`, 8 newest-first entries, `duplicate_count=0`, and restart logged `history_load outcome=Success items=8` with exit 0. The earlier `file write failed` behavior did not reproduce, and its old root cause remains unresolved. |
+| Notification send | **action request Failure; actionless fallback automatic Success; physical toast Unverified** | MoUI 0.11.3 rejects action buttons with `Windows toast action buttons are not supported; send without actions`. This round preserved 12 action-request `Failure` results and 12 actionless `notification_fallback outcome=Success` results. Action buttons remain unavailable; physical toast display and click/action delivery remain Unverified. |
+| Toast click/action | **Unverified** | No physical toast or click/action event was observed. `notification_events=false`; packaged COM activator and registered AUMID were not independently probed. |
+| Window hide/show | **partial; physical state capture Unverified** | Earlier queued hide/show logs and pre-cycle capability exist; the diagnostic round had no shortcut press and no independent intermediate or restored `IsIconic` capture. |
+| Timer poll fallback | **FFI gap reproduced; ticks 0; fallback Unverified** | Raw probe exit 0 recorded `start_handle_nonzero=true` (2440028526048) but `result_ticks=0` over 3015 ms; public probe exit 0 recorded `cleanup_returned_some=true` but `result_ticks=0` and `post_cancel_ticks=0` over 3016 ms. Neither proves timer operation or fallback success. MoDesk fallback/race logic remains locally tested on Linux only, with no Windows path that forces clipboard events unavailable. |
+| Quit intent | **partial; host marker observed via script close; tray Quit Unverified** | PID 20924 was closed with `CloseMainWindow=True` (exit 0) and logged `MODESK_DIAG host_run_returned`. No tray `Action quit`, `tray_quit`, or tray event exists because the owner did not physically click Quit, so tray-menu host drain remains Unverified. |
 
-Remaining Windows true-machine work: tray hidden/overflow capture, show/unhide
-and menu Open/Quit; persistence diagnosis and restart/schema; actionless
-notification fallback validation, toast click/action and COM/AUMID evidence;
-shortcut/show intermediate iconic captures; clipboard readback from a different
-baseline at write time; timer FFI reproduction; quit-intent host drain; actual
-OS window state capture. Exact commands, artifact paths, physical/automated
-separation, and optional/extra-configuration boundaries are in
-`docs/windows-l3-verification-runbook.md`.
-Upstream MoUI candidates include Windows tray creation, toast action support /
-notification event source, Windows timer FFI, file-service behavior, and
-COM activator/AUMID registration; those are recorded as pending owner
-decisions in `docs/evidence/moui-issues.md`, not filed by this work.
+Remaining Windows physical verification: tray overflow/Open/Quit, tray-menu
+Quit host drain, shortcut hide/show intermediate `IsIconic` and restored state,
+physical `Copy back #2` after-readback, physical toast display and click/event
+delivery, plus COM/AUMID packaging probes. MoDesk timer fallback still needs a
+Windows events-unavailable path. Exact commands, artifact paths,
+physical/automated separation, and optional/extra-configuration boundaries are
+in `docs/windows-l3-verification-runbook.md`.
+Upstream MoUI candidates awaiting owner decisions are Windows timer FFI
+behavior, toast action support / notification event source, tray generic
+failure/icon/timing diagnostics only (the earlier failure did not reproduce and
+its root cause is unproven), earlier persistence app-file behavior, and COM
+activator/AUMID registration; they are recorded in
+`docs/evidence/moui-issues.md`, with no MoUI issue or PR opened by this work.
 
 ### Historical Linux baseline (MoUI 0.11.2)
 
@@ -171,16 +175,17 @@ Windows runtime behavior.
 ## Evidence and reports
 
 - `docs/evidence/windows/final/report.md`: corrected Windows L3 verdicts,
-  PID/timeline evidence, owner tray observation, static tray diagnosis, local
-  follow-up validation, and remaining gaps.
+  PID/timeline evidence, owner tray observation, diagnostic-round automatic
+  results, local follow-up validation, and remaining Unverified physical gaps.
 - `docs/evidence/windows/final/`: raw Windows logs, screenshots, UIA dumps,
   package/env facts, timer/fs probes, and rerun artifacts.
 - `docs/evidence/report.md`: historical Linux 0.11.2 evidence report, clearly
   distinguished from the current Windows 0.11.3 evidence.
 - `docs/evidence/moui-issues.md`: closed MoUI issues plus Windows L3 upstream
   gaps awaiting owner decision.
-- `docs/windows-l3-handoff.md`: current status after the owner's Windows round
-  and remaining true-machine retest checklist; WinBot was not contacted.
+- `docs/windows-l3-handoff.md`: current diagnostic-round evidence, owner physical
+  boundary, and remaining checklist after WinBot completed automatic execution
+  through the Mac Bot handoff.
 - `docs/windows-l3-verification-runbook.md`: exact session-1 Windows commands,
   output paths, physical/automated evidence rules, tray/timer probe usage, and
   remaining unverified Windows L3 boundaries.
@@ -197,5 +202,4 @@ Windows runtime behavior.
 - [#174](https://github.com/wzzc-dev/MoUI/issues/174) — Linux portal `Unavailable` classification (closed; Linux 0.11.3 not rerun here).
 - [#175](https://github.com/wzzc-dev/MoUI/issues/175) — external-consumer spike (closed).
 
-No MoUI repository files, issues, or PRs were modified/opened by this task;
-no WinBot handoff was sent.
+No MoUI repository files, issues, or PRs were modified/opened by this task.

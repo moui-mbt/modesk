@@ -78,7 +78,8 @@ That is **owner-reported physical observation**, not an automatically captured
 screenshot, click trace, or menu event. Do not record tray as unavailable and
 do not claim there was no icon to click.
 
-The raw automatic logs remain contradictory and must be preserved:
+The raw evidence preserves two different automated outcomes. The earlier raw
+log recorded this Failure and must remain preserved:
 
 ```
 MODESK_RESULT tray_set outcome=Failure code=platform-error message=Windows tray item could not be created
@@ -89,6 +90,11 @@ query is not reliable for notification-area overflow icons; MoUI 0.11.3's own
 historical note says a matching-host probe returned `TRAY_SET_OK` while UIA
 still found no icon or menu. Consequently the UIA count does not prove that an
 icon is absent.
+
+The 2026-12-26 diagnostic round recorded early and delayed outcomes as
+`Success`, plus raw Win32 TRUE/zero-error results (below). The earlier Failure
+was not reproduced for this build/path, but the earlier failure remains part of
+the evidence record and its root cause remains unproven.
 
 ### Read-only static diagnosis of the `tray_set` failure
 
@@ -254,7 +260,7 @@ configured-only evidence; package manifest validation was skipped.
 
 ## Timer poll fallback
 
-The raw direct timer probe reports:
+The earlier direct timer probe preserved:
 
 ```
 exit=0 elapsed_s=3.03
@@ -262,15 +268,19 @@ direct start handle=0 nonzero=false
 DIRECT_DONE ticks=0
 ```
 
-MoUI 0.11.3's Windows timer FFI has a static parameter-order diagnosis, so the
-timer never ticks in that run. The ABI details cannot be re-verified from
-committed raw evidence in Linux; reproduce on the Windows true machine.
-MoUI source was left unchanged.
-The committed `tools/windows_timer_probe` reproduces both the raw FFI
-declaration and the public `@platform_host.windows_timer_source()` path and
-reports handle/nonzero, ticks, elapsed, and cancel status. On Linux it runs a
-compile stub that explicitly reports `windows_runtime_observed=false`; its
-Windows outputs must be collected in session 1 using the runbook.
+This diagnostic round executed `tools/windows_timer_probe` on the Windows
+machine in session 1. Raw mode reported `PROBE_EXIT=0`,
+`start_handle_nonzero=true` with handle `2440028526048`, then
+`result_ticks=0` over 3015 ms and `cancel_called=false`; public mode reported
+`PROBE_EXIT=0`, `cleanup_returned_some=true`, `result_ticks=0`, and
+`post_cancel_ticks=0` over 3016 ms. A nonzero raw handle and a returned cleanup
+closure do not establish a running native timer: both raw and public paths
+yielded 0 ticks, reproducing the Windows timer FFI parameter-order/ABI gap.
+0 ticks is not a pass, and the exact internal cause remains a diagnosis rather
+than a proven upstream fix. MoUI source was left unchanged.
+
+On Linux, the same committed probes run only as compile stubs that explicitly
+report `windows_runtime_observed=false`; they are not Windows evidence.
 
 In MoDesk itself, clipboard change events are now the primary capture path.
 The timer subscription starts only when the clipboard event subscription has
@@ -281,7 +291,7 @@ This fallback/race logic was validated with fake event/timer services on Linux
 through the native test suite and the wasm-gc test suite, not on the Windows
 timer runtime.
 
-## Quit intent and local code repairs
+## Quit intent, persistence, and notifications
 
 `windows_skia/main.mbt` now constructs one hosted
 `@services.QuitIntentSource::new()`, passes it to both
@@ -297,13 +307,25 @@ window control queue intents.
 In diagnostic mode the Windows entry prints `MODESK_DIAG host_run_returned`
 after the async pump returns, so a later Windows physical Quit run can
 distinguish host drain from the immediate injected-callback fallback exit.
-That marker has not been observed on Windows runtime.
+This round observed that marker on Windows runtime after `CloseMainWindow=True`
+(PID 20924, exit code 0), but no tray `Action quit`, `tray_quit`, or tray event
+was logged because the owner did not physically click Quit. The marker therefore
+proves the async pump returned on that script-close path; tray-menu host drain
+remains **Unverified**.
 
-No safe local fix was found for persistence: its runtime failure cause is
-unresolved and remains a documented Windows diagnosis gap. For notifications,
-MoUI action-button support remains an upstream gap, while MoDesk safely added
-an actionless retry after the exact rejection message and tested it with fake
-services; Windows runtime delivery is still unverified.
+Persistence is now **pass for the diagnostic round**: `history_persist
+outcome=Success` appeared for items 1–8, the JSON inspect confirmed
+`schema_version=1`, 8 newest-first entries and `duplicate_count=0`, and the
+restart logged `history_load outcome=Success items=8` with exit 0. The earlier
+`file write failed` behavior was not reproduced; its prior app/host file-service
+cause was not re-litigated and remains unresolved as a historical observation.
+
+For notifications, MoUI action-button support remains an upstream gap, while
+this round executed MoDesk's actionless retry after the exact rejection message
+12 times, each logging `notification_fallback outcome=Success`. That is
+automatic send-path evidence only; physical toast display, click/action, and
+event delivery remain **Unverified**, and named action buttons remain
+unavailable.
 
 ## Version drift and MoUI status
 
@@ -316,11 +338,14 @@ services; Windows runtime delivery is still unverified.
   `WindowControlSource::show()`/`can_show()`, and exposes `QuitIntentSource`;
   #174's Linux portal behavior was not re-run in this task.
 - Windows L3 findings not registered as MoUI issues are listed in
-  `docs/evidence/moui-issues.md` as pending owner decisions: generic
-  `tray_set` failure despite owner-observed icon, unsupported toast action
-  buttons / missing Windows notification event source, Windows timer FFI
-  failure, in-app file write failure, and packaged COM activator/AUMID
-  registration coverage.
+  `docs/evidence/moui-issues.md` as pending owner decisions: timer FFI
+  parameter-order/ABI behavior reproduced by raw/public 0-tick probes,
+  unsupported toast action buttons / missing Windows notification event source
+  (with actionless fallback automatic Success but physical delivery Unverified),
+  tray generic failure/icon/timing diagnostics only (earlier failure not
+  reproduced; root cause unproven), earlier persistence app-file behavior (this
+  round passed but the old failure was not root-caused), and packaged COM
+  activator/AUMID registration coverage.
 
 ## Builds and tests
 
@@ -381,11 +406,27 @@ Latest diagnostic-prep commit, validated locally on Linux only:
   `main.mbt`.
 - `moon fmt --check tools/windows_diag tools/windows_tray_probe tools/windows_timer_probe` → exit 0.
 
+Documentation sync commit validated locally on Linux (2026-12-27):
+
+- `LIBRARY_PATH=/home/chuang/.local/lib moon check --target native` →
+  exit 0 (`Finished. moon: ran 12 tasks, now up to date`).
+- `LIBRARY_PATH=/home/chuang/.local/lib moon test app --target native` →
+  23 passed, 0 failed.
+- `LIBRARY_PATH=/home/chuang/.local/lib moon test app --target wasm-gc` →
+  23 passed, 0 failed.
+- `LIBRARY_PATH=/home/chuang/.local/lib moon check --target wasm-gc` →
+  exit 0.
+- `python3 -m json.tool checks/desktop-capabilities.json` → exit 0.
+- `git diff --check` → exit 0.
+
+These are Linux local validation results for the documentation sync only; no
+Windows runtime claim is added by them.
+
 ## Diagnostic round (2026-12-26, head `76d41a2`)
 
 This round executed `docs/windows-l3-verification-runbook.md` on
-LAPTOP-9MQ4MLTN session 1. Automatic evidence (raw command output, exit
-codes, independent OS queries):
+LAPTOP-9MQ4MLTN session 1 via the **Mac Bot handoff to WinBot**. Automatic
+evidence (raw command output, exit codes, independent OS queries):
 
 - **Builds (§1):** session-1 `moon update`, `moon check --target native`,
   `moon build windows_skia`, `tools/windows_tray_probe`, and
@@ -443,9 +484,9 @@ only via `CloseMainWindow`; no process was killed.
    event delivery.
 4. **Shortcut/show state:** independent `IsIconic` capture between the hide
    and show presses and post-show restored state (still unperformed).
-5. **Clipboard write-back:** independent readback baseline different from the
-   preselected token and observation at the click/write moment (still
-   unperformed; this round only captured the before-readback).
+5. **Clipboard write-back:** physical `Copy back #2` click plus immediate
+   independent after-readback proving the verified Baseline changes to Target
+   (still unperformed; this round only captured the before-readback).
 6. **Timer FFI:** reproduced on the true machine this round (raw/public,
    0 ticks); still open: validate the MoDesk timer fallback path on Windows
    (no env switch forces events-unavailable).
@@ -460,8 +501,11 @@ and the remaining Windows/optional boundaries are in
 `docs/windows-l3-verification-runbook.md`. The local Linux validation above
 does not mark any Windows item complete.
 
-Windows tray creation, toast action support/event source, timer FFI, file
-service behavior, and packaged COM activator/AUMID registration are upstream
-MoUI candidates requiring owner decision before opening upstream issues. The
-MoUI repository was not modified, no MoUI issue or PR was opened, and WinBot
-was not contacted.
+Windows timer FFI parameter-order/ABI behavior, toast action support/event
+source, tray generic failure/icon/timing diagnostics (earlier failure not
+reproduced; root cause unproven), earlier persistence app-file behavior, and
+packaged COM activator/AUMID registration are upstream MoUI candidates
+requiring owner decision before opening upstream issues. The MoUI repository
+was not modified and no MoUI issue or PR was opened. WinBot completed this
+round's automatic execution through the Mac Bot handoff; owner-physical items
+remain Unverified.

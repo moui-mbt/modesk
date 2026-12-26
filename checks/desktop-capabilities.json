@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26",
-  "scope": "Item 437 MoDesk desktop capabilities, current Windows L3 evidence, historical Linux 0.11.2 evidence, opt-in Windows diagnostic preparation, and remaining gaps.",
-  "evidence_boundary": "Owner tray observation is reported as physical owner observation, not automated click/screenshot evidence. Raw Windows runtime failure logs remain failures; Linux compile or fake-service test results do not validate Windows runtime behavior. Diagnostic code, standalone probes, executable runbook steps, and local Linux checks are preparation only until executed on Windows session 1. MoUI issues #170 through #175 are closed, 0.11.3 is published, and this task did not change the MoUI repository or open issues/PRs.",
+  "generated_at": "2026-12-27T01:02:12+08:00",
+  "scope": "Item 437 MoDesk desktop capabilities, 2026-12-26 Windows diagnostic-round automatic evidence, historical Linux 0.11.2 evidence, owner-physical Unverified gaps, and remaining verification.",
+  "evidence_boundary": "The 2026-12-26 diagnostic round ran automatically on LAPTOP-9MQ4MLTN session 1 via Mac Bot handoff to WinBot. Earlier raw logs remain preserved: current diagnostic Success does not erase the earlier tray/persistence Failure or prove its root cause. Owner physical items remain Unverified, and automatic actionless fallback logs do not prove toast display/click. Timer raw/public 0-tick probes reproduce an FFI gap and are not passes. Linux compile or fake-service tests do not validate Windows runtime behavior. MoUI issues #170 through #175 are closed, 0.11.3 is published, and the MoUI repository was not changed and no issues/PRs were opened.",
   "diagnostic_preparation": {
-    "status": "prepared and locally compile/tested; Windows runtime execution pending",
+    "status": "executed automatically on Windows session 1 on 2026-12-26 via Mac Bot handoff to WinBot; owner physical items remain Unverified",
     "runbook": "docs/windows-l3-verification-runbook.md",
     "default_behavior": "Unchanged: MODESK_TRAY_DIAGNOSTIC is false unless set to 1; no diagnostic subscription/delayed retry is installed and the entrypoint still uses builder.run().",
     "opt_in": "MODESK_TRAY_DIAGNOSTIC=1",
-    "modesk_diagnostic": "Logs the original runtime-init tray_set and one delayed retry after the first presented frame plus 1200 ms, retaining the original Failure and using the same tray id so MoUI selects NIM_MODIFY when the early add succeeded.",
+    "modesk_diagnostic": "Logs runtime-init tray_set and one delayed retry after the first presented frame plus 1200 ms using the same tray id so MoUI selects NIM_MODIFY when the early add succeeded. This round recorded early tray_set Success (47 ms) and delayed tray_set_delayed Success (1625 ms); the earlier Failure was not reproduced.",
     "probes": [
       {
         "command": "moon build tools/windows_tray_probe --target native",
@@ -30,14 +30,17 @@
       "docs/evidence/windows/final/timer-probe-raw.txt",
       "docs/evidence/windows/final/timer-probe-public.txt",
       "docs/evidence/windows/final/clipboard-history.json",
+      "docs/evidence/windows/final/clipboard-persistence-inspect.txt",
+      "docs/evidence/windows/final/clipboard-persistence-restart.txt",
+      "docs/evidence/windows/final/clipboard-persistence-restart-exit.txt",
       "docs/evidence/windows/final/clipboard-readback-before.txt",
-      "docs/evidence/windows/final/clipboard-readback-after.txt"
+      "docs/evidence/windows/final/notification-physical-observation.txt"
     ]
   },
   "capabilities": {
     "tray": {
-      "status": "available",
-      "verification_status": "owner-reported physical observation; automated physical interaction and capture remain unverified",
+      "status": "partial",
+      "verification_status": "diagnostic automatic Success; owner-reported icon usability remains physical observation; physical overflow/menu interaction is Unverified; earlier Failure not reproduced and root cause unproven",
       "host_evidence": {
         "linux": {
           "status": "partial in historical MoUI 0.11.2 X11/XFCE evidence; Linux 0.11.3 not rerun",
@@ -49,9 +52,13 @@
           ]
         },
         "windows": {
-          "status": "owner reports the tray icon appears in the bottom-right hidden/overflow area on the physical machine and reports tray functions are usable; automated tray_set logs Failure and UIA found 0 ToolbarWindow32 elements",
+          "status": "owner previously reported the hidden/overflow icon exists and tray functions are usable; diagnostic round PID 20924 recorded early tray_set Success (47 ms) and delayed tray_set_delayed Success (1625 ms); raw probe recorded NIM_ADD/NIM_MODIFY/NIM_DELETE TRUE and get_last_error=0; earlier tray_set Failure is preserved but was not reproduced; owner did not physically expand overflow or use Open/Quit",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+            "docs/evidence/windows/final/tray-diagnostic-probe.txt",
+            "docs/evidence/windows/final/tray-diagnostic-app-state2.txt",
+            "docs/evidence/windows/final/tray-quit-evidence.txt",
             "docs/evidence/windows/final/app-stdout.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
             "docs/evidence/windows/final/uia-tray.txt",
@@ -60,28 +67,32 @@
         }
       },
       "gaps": [
-        "Owner-reported hidden/overflow icon and usable tray functions are not backed by a committed automated screenshot, click trace, or menu event.",
-        "Physical hide/unhide/expand behavior and tray menu Open/Quit interaction still need Windows true-machine verification and automated evidence.",
-        "Why tray_set logs generic Failure 'Windows tray item could not be created' while the icon exists is unresolved; Windows 11 UIA ToolbarWindow32 count 0 cannot prove absence.",
-        "Static hypothesis is native return 0, most plausibly Shell_NotifyIconW returning FALSE before host pump/first frame; root cause needs native return and GetLastError diagnosis on Windows.",
-        "MoUI tray menu behavior is not validated on Windows by this follow-up."
+        "Owner-reported hidden/overflow icon and usable tray functions remain physical owner observation, not a committed automated screenshot, click trace, or menu event.",
+        "Physical overflow expand/hide and tray menu Open/Quit interaction remain Unverified because the owner did not act this round.",
+        "Current diagnostic evidence records early tray_set and delayed tray_set_delayed Success, plus raw Shell_NotifyIconW NIM_ADD/NIM_MODIFY/NIM_DELETE TRUE and get_last_error=0.",
+        "The earlier tray_set Failure remains preserved but was not reproduced this round; MoUI generic native-0 mapping and host-pump timing remain unproven hypotheses, and the raw probe cannot prove MoUI's internal branch.",
+        "MoUI public API exposes only outcome/code/message, not native return or GetLastError; MoUI source was not changed and no upstream issue was opened."
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine; WinBot currently unpaired/unreachable, owner physical session is available",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical input",
         "steps": [
-          "Capture the hidden/overflow tray icon and document whether capture is owner-reported or automated.",
-          "Physically expand/show and hide/collapse tray overflow, open the menu, and record Open/Quit actions with screenshot and logs.",
-          "Follow docs/windows-l3-verification-runbook.md sections 1-3: set MODESK_TRAY_DIAGNOSTIC=1, run tools/windows_tray_probe, and retain early/delayed MoUI outcomes plus native Shell_NotifyIconW/GetLastError context."
+          "Owner physically expands/shows and hides/collapses tray overflow and captures the hidden/overflow icon with source/time labels.",
+          "Owner physically opens the tray menu and clicks Open and Quit, recording screenshots plus MODESK_EVENT tray/MenuOpened/Action logs and independent window/process results.",
+          "Keep the prior Failure and current diagnostic Success as separate evidence; do not claim a tray root cause until new evidence proves it."
         ]
       },
       "upstream_dependency": {
         "depends_on_moui": true,
-        "details": "Potential MoUI Windows tray channel/native Shell_NotifyIconW timing or mapping issue, unconfirmed until Windows runtime diagnosis. Owner may decide whether to register an upstream issue after diagnosis; no MoUI change or issue was made."
+        "details": "The earlier MoUI tray generic Failure was not reproduced this round, while raw Shell calls returned TRUE/error 0; internal mapping/timing root cause remains unproven. Owner decides whether to register an upstream issue after further evidence; no MoUI change or issue was made."
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+        "docs/evidence/windows/final/tray-diagnostic-probe.txt",
+        "docs/evidence/windows/final/tray-diagnostic-app-state2.txt",
+        "docs/evidence/windows/final/tray-quit-evidence.txt",
         "docs/evidence/windows/final/app-stdout.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/uia-tray.txt",
@@ -108,9 +119,11 @@
           ]
         },
         "windows": {
-          "status": "Registered; owner physical Ctrl+Shift+D presses produced MODESK_EVENT global_shortcut and queued window_hide/window_show logs; independent intermediate/restored window state capture is missing",
+          "status": "Registered; earlier owner physical Ctrl+Shift+D presses produced MODESK_EVENT global_shortcut and queued window_hide/window_show logs; the diagnostic round did not press the shortcut and still lacks independent intermediate/restored IsIconic capture",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+            "docs/evidence/windows/final/tray-diagnostic-probe-state.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-after-seed.txt",
             "docs/evidence/windows/final/owner-physical-uia.txt",
@@ -121,14 +134,14 @@
       "gaps": [
         "No independent IsIconic=true capture between the hide and show presses, and no independent restored IsIconic=false capture after the cycle.",
         "MODEL visible intent and queued control logs cannot establish actual minimized/restored OS state.",
-        "Windows runtime currently proves shortcut registration and physical event delivery, not a complete hide/show state cycle."
+        "Windows runtime currently proves shortcut registration and earlier physical event delivery, not a complete hide/show state cycle; the diagnostic round had no shortcut press."
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical input",
         "steps": [
-          "Press physical Ctrl+Shift+D and capture IsIconic/window screenshots in the intermediate minimized state.",
-          "Press again and independently capture post-show iconic/restored state and visibility using the read-only Win32 helper in docs/windows-l3-verification-runbook.md section 2.3."
+          "Owner physically presses Ctrl+Shift+D and captures IsIconic/window screenshots in the intermediate minimized state while retaining the queued hide log.",
+          "Owner presses Ctrl+Shift+D again and independently captures post-show IsIconic=false/restored state and visibility using docs/windows-l3-verification-runbook.md section 2.3."
         ]
       },
       "upstream_dependency": {
@@ -138,6 +151,8 @@
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+        "docs/evidence/windows/final/tray-diagnostic-probe-state.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/owner-physical-uia.txt",
         "app/app.mbt",
@@ -156,9 +171,10 @@
           ]
         },
         "windows": {
-          "status": "pass: 11 external clipboard changes captured in memory through MoUI 0.11.3 #172 change events; raw files preserve representative tokens and history #11",
+          "status": "pass: diagnostic round logged 12 clipboard_read changed=true captures through MoUI 0.11.3 #172 change events; earlier round captured 11 external changes in memory and reached history #11; raw files preserve representative tokens",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
             "docs/evidence/windows/final/clipboard-external.txt",
             "docs/evidence/windows/final/clipboard-native8.txt",
             "docs/evidence/windows/final/clipboard-shortpath.txt",
@@ -169,12 +185,12 @@
         }
       },
       "gaps": [
-        "Committed raw Windows files do not preserve every one of the 11 token names; the pass rests on capture count/history #11 and preserved representative tokens, not a reconstructed ALPHA-EPSILON sequence.",
-        "App-side timer fallback and stale-poll race protection are locally tested only, not exercised on Windows timer runtime in this follow-up."
+        "Committed raw Windows files do not preserve every one of the earlier 11 token names; the pass rests on prior history #11, current 12 changed=true logs, and preserved representative tokens, not a reconstructed ALPHA-EPSILON sequence.",
+        "App-side timer fallback and stale-poll race protection are locally tested only and were not exercised on Windows because clipboard events were available."
       ],
       "next_verification": {
         "required": false,
-        "target": "Optional Windows true-machine retest for complete token-by-token trace; WinBot currently unavailable",
+        "target": "Optional Windows owner retest for a complete token-by-token trace",
         "steps": [
           "If retested, retain every external token and its event/sequence line to remove naming ambiguity.",
           "Re-check event capture on Windows 0.11.3 if timer fallback or event scheduling changes."
@@ -186,6 +202,7 @@
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
         "docs/evidence/windows/final/clipboard-external.txt",
         "docs/evidence/windows/final/clipboard-native8.txt",
         "docs/evidence/windows/final/clipboard-shortpath.txt",
@@ -197,7 +214,7 @@
     },
     "clipboard_write_back": {
       "status": "partial",
-      "verification_status": "command success logged; independent write-moment/readback witness unverified",
+      "verification_status": "before readback matched Baseline and Target was ready; physical Copy back #2 click and Baseline-to-Target after-readback are Unverified",
       "host_evidence": {
         "linux": {
           "status": "pass in historical MoUI 0.11.2 Linux evidence via physical Copy back click, app logs and screenshot; external xclip readback value was not separately committed; Linux 0.11.3 not rerun",
@@ -208,9 +225,12 @@
           ]
         },
         "windows": {
-          "status": "partial/unverified: MODESK_TRACE clipboard_write and MODESK_RESULT clipboard_write outcome=Success exist; independent readback returns the same token the worker preselected, and the write moment was not independently observed",
+          "status": "partial/unverified: earlier clipboard_write outcome=Success readback returned the same preselected rerun4 token; diagnostic before-readback independently matched Baseline with Target at #2, but the owner did not click Copy back #2, so there is no write log or Baseline-to-Target after-readback",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/clipboard-readback-before.txt",
+            "docs/evidence/windows/final/clipboard-history.json",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-clip-seed.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-clipboard-readback.txt",
@@ -220,15 +240,15 @@
       },
       "gaps": [
         "The rerun4 clipboard already contained MODESK_CLIPBOARD_RERUN4_TOKEN_2026-12-25 before the click, so readback of that same value cannot prove the app rewrote it.",
-        "No independent observation captured the clipboard value at the click/write moment or a different before/after baseline.",
-        "Independent readback of one different baseline token is required on Windows."
+        "The diagnostic round verified before readback equals Baseline and Target is entry #2, but the owner did not click Copy back #2; no clipboard_write line or after-readback exists.",
+        "An immediate independent after-readback proving the clipboard changes from Baseline to Target is still required."
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical input",
         "steps": [
-          "Seed a different baseline token and independently read the clipboard before the physical click.",
-          "Physically click Copy back for a target history entry and independently read/verify the clipboard transition to that target token at the write moment as described in docs/windows-l3-verification-runbook.md section 2.4."
+          "Owner physically clicks Copy back #2 in the prepared Baseline/Target history.",
+          "Immediately perform an independent after-readback proving clipboard Baseline->Target and retain clipboard_write logs per docs/windows-l3-verification-runbook.md section 2.4."
         ]
       },
       "upstream_dependency": {
@@ -238,6 +258,9 @@
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/clipboard-readback-before.txt",
+        "docs/evidence/windows/final/clipboard-history.json",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-clip-seed.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-clipboard-readback.txt",
@@ -245,7 +268,7 @@
       ]
     },
     "clipboard_history_persistence": {
-      "status": "failed",
+      "status": "pass",
       "host_evidence": {
         "linux": {
           "status": "pass in historical MoUI 0.11.2 Linux evidence: bounded JSON written, schema/order/dedup/limit tested, history restored on restart; Linux 0.11.3 not rerun",
@@ -256,9 +279,14 @@
           ]
         },
         "windows": {
-          "status": "failed: app logs history_persist outcome=Failure code=unavailable message=file write failed; same env/path standalone session-1 fsprobe writes successfully; no history.json was created",
+          "status": "pass (diagnostic round): history_persist outcome=Success items 1-8; clipboard-history.json has schema_version=1, 8 newest-first entries, duplicate_count=0; restart logged history_load outcome=Success items=8 and exit 0; earlier file write failed behavior is preserved but not reproduced",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+            "docs/evidence/windows/final/clipboard-persistence-inspect.txt",
+            "docs/evidence/windows/final/clipboard-history.json",
+            "docs/evidence/windows/final/clipboard-persistence-restart.txt",
+            "docs/evidence/windows/final/clipboard-persistence-restart-exit.txt",
             "docs/evidence/windows/final/app-stdout.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
             "docs/evidence/windows/final/fsprobe-env-s1.txt",
@@ -268,25 +296,30 @@
         }
       },
       "gaps": [
-        "Why app-origin file write fails while the standalone fsprobe succeeds with the same environment/path is unresolved; path, encoding, permission, session, and host file-service factors were not isolated.",
-        "No history.json: schema_version, latest-first order, dedup, limit, and restart load remain unverified on Windows.",
-        "No speculative local code change was made or claimed as a runtime fix."
+        "The earlier app-origin file write failed while a same-env/path standalone fsprobe succeeded; that failure is preserved and its app/host file-service cause remains unresolved and was not re-litigated.",
+        "The current diagnostic build passes schema_version=1, latest-first order, dedup, limit 8, and restart load; no speculative local code change was made or claimed as a fix for the earlier failure.",
+        "No remaining physical verification is required for the current persistence pass; owner still decides whether to register the earlier app-file behavior upstream."
       ],
       "next_verification": {
-        "required": true,
-        "target": "Windows true machine / WinBot",
+        "required": false,
+        "target": "Optional Windows diagnostic follow-up for the earlier failure / owner upstream issue decision",
         "steps": [
-          "Reproduce app file write failure and compare with standalone probe under identical session/env/path while isolating path, encoding, permission, and session.",
-          "Create history.json, independently validate schema/order/dedup/limit, restart app, and verify history_load outcome=Success items=N using docs/windows-l3-verification-runbook.md sections 2.4 and 3.1."
+          "If the owner wants to root-cause the earlier failure, isolate app/host file-service behavior under identical session/env/path; the current build already writes and reloads successfully.",
+          "Owner decides whether the prior app-file behavior should become a MoUI issue; no issue was opened."
         ]
       },
       "upstream_dependency": {
         "depends_on_moui": true,
-        "details": "MoUI Windows/host file service behavior is a candidate dependency, but upstream responsibility is unproven; only Windows diagnosis can determine whether MoUI or MoDesk app/config is at fault."
+        "details": "The current diagnostic round's persistence/restart pass does not root-cause the earlier file write failure; MoUI Windows/host file-service responsibility remains unproven and owner decides whether to register."
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+        "docs/evidence/windows/final/clipboard-persistence-inspect.txt",
+        "docs/evidence/windows/final/clipboard-history.json",
+        "docs/evidence/windows/final/clipboard-persistence-restart.txt",
+        "docs/evidence/windows/final/clipboard-persistence-restart-exit.txt",
         "docs/evidence/windows/final/app-stdout.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/fsprobe-env-s1.txt",
@@ -296,8 +329,8 @@
       ]
     },
     "notification_send": {
-      "status": "unavailable",
-      "verification_status": "raw Windows request failed; follow-up actionless fallback is locally tested but Windows runtime unverified",
+      "status": "partial",
+      "verification_status": "action requests Failure x12; actionless fallback automatic Success x12; action buttons still unavailable; physical toast display/click/event delivery Unverified",
       "host_evidence": {
         "linux": {
           "status": "pass in historical MoUI 0.11.2 Linux evidence: real Dunst notifications sent and displayed; Linux 0.11.3 not rerun",
@@ -308,9 +341,11 @@
           ]
         },
         "windows": {
-          "status": "unavailable on raw Windows run: MODESK_RESULT notification_send outcome=Failure code=unavailable message=Windows toast action buttons are not supported; send without actions",
+          "status": "diagnostic round: 12 notification_send action-request Failures with 'Windows toast action buttons are not supported; send without actions', followed by 12 notification_fallback outcome=Success with actions=none; action buttons remain unavailable; owner did not physically observe toast or event delivery",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+            "docs/evidence/windows/final/notification-physical-observation.txt",
             "docs/evidence/windows/final/app-stdout.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
             "docs/evidence/windows/final/notification.txt",
@@ -319,16 +354,16 @@
         }
       },
       "gaps": [
-        "MoUI 0.11.3 rejects action buttons before toast creation; the raw run kept its open action and produced no toast, so notification send remains unavailable for that request.",
-        "Follow-up MoDesk code now retries identical content with actions=[] only after the exact action-button rejection message; the fallback passed fake-service logic tests on Linux, not Windows runtime.",
-        "Windows runtime actionless send, AUMID registration, COM activation, and notification event delivery remain unverified."
+        "MoUI 0.11.3 rejects action buttons before toast creation; the diagnostic round preserved 12 action-request Failures and named action buttons remain unavailable.",
+        "The actionless retry ran only after the exact rejection message and logged Success 12 times; that automatic send-path evidence does not prove physical toast display or click/action/event delivery.",
+        "AUMID registration, packaged COM activation, and notification event delivery remain Unverified."
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical observation and optional packaging probe",
         "steps": [
-          "Retest notification send on Windows with the follow-up actionless fallback and preserve MODESK_RESULT notification_send/notification_fallback logs using docs/windows-l3-verification-runbook.md section 2.5.",
-          "If fallback returns AUMID/COM unavailable, capture exact failure without claiming toast delivery.",
+          "Owner physically observes whether an actionless fallback produces a toast and whether click/Opened/Action/Dismissed events arrive; retain screenshots/logs per docs/windows-l3-verification-runbook.md section 2.5.",
+          "Independently verify AUMID registration and packaged COM activator before claiming delivery/click.",
           "Owner decides whether upstream MoUI action-button support should be registered; no MoUI issue was opened."
         ]
       },
@@ -339,6 +374,8 @@
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+        "docs/evidence/windows/final/notification-physical-observation.txt",
         "docs/evidence/windows/final/app-stdout.txt",
         "docs/evidence/windows/final/notification.txt",
         "app/app.mbt",
@@ -359,9 +396,11 @@
           ]
         },
         "windows": {
-          "status": "unverified: no toast existed to click; notification_events=false in runtime init; no independent packaged COM activator or registered-AUMID probe; environment records AppIdentity configuration only and manifest validation was skipped",
+          "status": "unverified: 12 actionless fallback Successes are automatic logs only and no physical toast/click event was observed; notification_events=false; no independent packaged COM activator or registered-AUMID probe; environment records configuration only and manifest validation was skipped",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+            "docs/evidence/windows/final/notification-physical-observation.txt",
             "docs/evidence/windows/final/notification.txt",
             "docs/evidence/windows/final/environment.txt",
             "docs/evidence/windows/final/moui-package-windows.txt",
@@ -370,17 +409,17 @@
         }
       },
       "gaps": [
-        "No Windows toast or action click event was observed; click/action cannot be pass.",
+        "No physical Windows toast display or action click event was observed; automatic actionless fallback Success does not prove display; click/action cannot be pass.",
         "AppIdentity dev.moui.modesk is configured-only evidence; manifest validation skipped, and registration/packaged COM activator were not independently probed.",
         "Runtime init records notification_events=false, so no event-delivery path was observed; committed evidence does not establish internal source object state.",
         "Named action buttons are explicitly unsupported by MoUI Windows channel in 0.11.3."
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical observation and optional packaging probe",
         "steps": [
           "Independently prove registered AUMID and packaged COM activator before attempting toast delivery.",
-          "Retest actionless notification delivery and observe notification event/click evidence per docs/windows-l3-verification-runbook.md section 2.5; do not claim named action click until upstream supports action buttons.",
+          "Owner physically observes actionless toast display and click/event behavior, preserving screenshots/logs per docs/windows-l3-verification-runbook.md section 2.5; do not claim named action click until upstream supports action buttons.",
           "Preserve raw logs and screenshots of any Opened/Action/Dismissed events."
         ]
       },
@@ -391,6 +430,8 @@
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+        "docs/evidence/windows/final/notification-physical-observation.txt",
         "docs/evidence/windows/final/notification.txt",
         "docs/evidence/windows/final/environment.txt",
         "docs/evidence/windows/final/moui-package-windows.txt",
@@ -410,23 +451,25 @@
           ]
         },
         "windows": {
-          "status": "runtime init records notification_events=false; no notification event was observed",
+          "status": "runtime init records notification_events=false; diagnostic round's 12 actionless fallback Successes are automatic send logs only, and no notification event was observed",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+            "docs/evidence/windows/final/notification-physical-observation.txt",
             "docs/evidence/windows/final/app-stdout.txt",
             "docs/evidence/windows/final/notification.txt"
           ]
         }
       },
       "gaps": [
-        "No Windows notification event-delivery path was observed; actionless toast fallback alone is not event-delivery proof.",
+        "No Windows notification event-delivery path was observed; diagnostic-round actionless fallback Success x12 is not display/click/event-delivery proof.",
         "Committed raw evidence does not establish whether MoUI notification_events absence is intentional design or a gap; owner decides registration."
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical observation and optional packaging probe",
         "steps": [
-          "Retest Windows notification events after any actionless toast delivery and record source availability plus Opened/Action/Dismissed events per docs/windows-l3-verification-runbook.md section 2.5.",
+          "Owner physically observes any actionless toast display/click and records source availability plus Opened/Action/Dismissed events per docs/windows-l3-verification-runbook.md section 2.5.",
           "Independently verify packaged COM activator and AUMID registration."
         ]
       },
@@ -437,6 +480,8 @@
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+        "docs/evidence/windows/final/notification-physical-observation.txt",
         "docs/evidence/windows/final/app-stdout.txt",
         "docs/evidence/windows/final/notification.txt",
         "docs/evidence/moui-issues.md"
@@ -453,9 +498,11 @@
           ]
         },
         "windows": {
-          "status": "partial: owner physical shortcut produced MODESK_EVENT global_shortcut and MODESK_TRACE window_hide minimize_queued=true; pre-cycle UIA showed iconic=False, visible=True; no independent intermediate minimized/iconic capture",
+          "status": "partial: earlier owner physical shortcut produced MODESK_EVENT global_shortcut and MODESK_TRACE window_hide minimize_queued=true; pre-cycle UIA showed iconic=False, visible=True; diagnostic round did not press shortcut and still has no independent intermediate minimized/iconic capture",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+            "docs/evidence/windows/final/tray-diagnostic-probe-state.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-after-seed.txt",
             "docs/evidence/windows/final/owner-physical-uia.txt",
@@ -470,7 +517,7 @@
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical input",
         "steps": [
           "After physical shortcut press, independently query IsIconic and capture the minimized window state while preserving the queued log using docs/windows-l3-verification-runbook.md section 2.3."
         ]
@@ -482,6 +529,8 @@
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+        "docs/evidence/windows/final/tray-diagnostic-probe-state.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/owner-physical-uia.txt",
         "app/app.mbt"
@@ -498,9 +547,11 @@
           ]
         },
         "windows": {
-          "status": "partial: owner physical shortcut second press produced MODESK_TRACE window_show show_queued=true can_show=true and pre-cycle UIA show/unminimize=true; no independent restored iconic/visible state capture",
+          "status": "partial: earlier owner physical shortcut second press produced MODESK_TRACE window_show show_queued=true can_show=true and pre-cycle UIA show/unminimize=true; diagnostic round did not press shortcut and still has no independent restored iconic/visible capture",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+            "docs/evidence/windows/final/tray-diagnostic-probe-state.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
             "docs/evidence/windows/final/owner-rerun/owner-rerun4-after-seed.txt",
             "docs/evidence/windows/final/owner-physical-uia.txt",
@@ -515,7 +566,7 @@
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical input",
         "steps": [
           "After the second physical shortcut press, independently capture IsIconic=false and restored window visibility alongside queued logs using docs/windows-l3-verification-runbook.md section 2.3."
         ]
@@ -527,6 +578,8 @@
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+        "docs/evidence/windows/final/tray-diagnostic-probe-state.txt",
         "docs/evidence/windows/final/owner-rerun/owner-rerun4-stdout.txt",
         "docs/evidence/windows/final/owner-physical-uia.txt",
         "app/app.mbt",
@@ -535,7 +588,7 @@
     },
     "quit_intent": {
       "status": "partial",
-      "verification_status": "Linux local logic tested; Windows runtime tray Quit/host drain unverified",
+      "verification_status": "host_run_returned observed via script CloseMainWindow exit 0; physical tray Quit and tray-menu host drain Unverified",
       "host_evidence": {
         "linux": {
           "status": "historical MoUI 0.11.2 direct D-Bus tray action quit reached app and exercised injected quit callback clean exit; app-facing quit intent did not exist then; Linux 0.11.3 not rerun",
@@ -546,9 +599,13 @@
           ]
         },
         "windows": {
-          "status": "local logic tested: windows composition root shares hosted QuitIntentSource with app_environment and WindowsHostAppOptions; tray Quit requests host drain and falls back to injected quit callback only when source unavailable; raw Windows round did not exercise tray menu Quit/host drain",
+          "status": "diagnostic round: CloseMainWindow=True and exit 0, flushed stdout ended with MODESK_DIAG host_run_returned; no MODESK_EVENT tray, tray_quit trace/result, or tray Action quit because owner did not click Quit; tray-menu host drain remains Unverified",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/tray-diagnostic-app-exit.txt",
+            "docs/evidence/windows/final/tray-diagnostic-app-debug.txt",
+            "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+            "docs/evidence/windows/final/tray-quit-evidence.txt",
             "app/app.mbt",
             "app/app_test.mbt",
             "windows_skia/main.mbt"
@@ -556,15 +613,16 @@
         }
       },
       "gaps": [
-        "Windows tray menu Quit and host-drain process exit are not exercised in Windows runtime evidence.",
+        "Windows tray menu Quit and tray-menu host-drain process exit are not exercised because the owner did not physically click Quit.",
+        "MODESK_DIAG host_run_returned was observed only after script CloseMainWindow=True exit 0; it proves async-pump return for that close path, not the tray Quit path.",
         "Historical Linux injected callback exit is not a 0.11.3 quit-intent rerun.",
         "Fallback callback path is covered only by fake-service logic tests on Linux."
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical input",
         "steps": [
-          "Physically click tray menu Quit and record tray_quit Queued/fallback outcome, MODESK_DIAG host_run_returned, process exit code, and independent process state using docs/windows-l3-verification-runbook.md section 3.",
+          "Owner physically clicks tray menu Quit and records tray_quit Queued/fallback outcome, MODESK_DIAG host_run_returned, process exit code, and independent process state using docs/windows-l3-verification-runbook.md section 3.",
           "Repeat fallback behavior if QuitIntentSource reports unavailable and confirm injected callback still exits."
         ]
       },
@@ -575,6 +633,10 @@
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/tray-diagnostic-app-exit.txt",
+        "docs/evidence/windows/final/tray-diagnostic-app-debug.txt",
+        "docs/evidence/windows/final/tray-diagnostic-app-stdout.txt",
+        "docs/evidence/windows/final/tray-quit-evidence.txt",
         "app/app.mbt",
         "app/app_test.mbt",
         "windows_skia/main.mbt",
@@ -583,7 +645,7 @@
     },
     "timer_poll_fallback": {
       "status": "unavailable",
-      "verification_status": "Windows raw timer unavailable; fallback/race logic locally tested on Linux only",
+      "verification_status": "raw/public probes reproduced FFI parameter-order/ABI gap with 0 ticks; 0 ticks is not a pass; fallback/race logic locally tested on Linux only",
       "host_evidence": {
         "linux": {
           "status": "historical MoUI 0.11.2 Linux clipboard poll worked in X11 evidence; current Linux 0.11.3 not rerun",
@@ -593,9 +655,11 @@
           ]
         },
         "windows": {
-          "status": "unavailable: timer-probe.txt direct start handle=0 nonzero=false and 0 ticks over 3.03s; static Windows timer FFI ABI diagnosis cannot be re-verified from committed raw evidence on Linux",
+          "status": "diagnostic round reproduced FFI gap: raw exit 0, start_handle_nonzero=true (2440028526048), result_ticks=0 over 3015 ms, cancel_called=false; public exit 0, cleanup_returned_some=true, result_ticks=0, post_cancel_ticks=0 over 3016 ms; nonzero handle/cleanup closure do not prove native timer operation",
           "paths": [
             "docs/evidence/windows/final/report.md",
+            "docs/evidence/windows/final/timer-probe-raw.txt",
+            "docs/evidence/windows/final/timer-probe-public.txt",
             "docs/evidence/windows/final/timer-probe.txt",
             "docs/evidence/windows/final/probe-build.txt",
             "docs/windows-l3-verification-runbook.md",
@@ -605,26 +669,28 @@
         }
       },
       "gaps": [
-        "Windows timer FFI failure and static parameter-order/ABI diagnosis require Windows true-machine reproduction.",
-        "MoDesk event-primary true fallback only starts timer when clipboard events have no active handler; this logic is covered by Linux fake tests, not Windows runtime.",
-        "Stale poll completion suppression by request id/capture generation is covered by Linux fake tests, not Windows runtime."
+        "Raw and public Windows probes reproduced the timer FFI parameter-order/ABI gap: both exit 0 but report 0 ticks; a nonzero raw handle and returned cleanup closure are not proof that a native timer started.",
+        "Earlier direct timer probe handle=0/nonzero=false and raw diagnostic nonzero-handle/0-ticks results remain preserved evidence; neither establishes a passing timer or fallback.",
+        "MoDesk event-primary true fallback only starts timer when clipboard events have no active handler; that logic and stale-poll suppression are covered only by Linux fake tests, and there is no Windows events-unavailable validation path."
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows true machine for an optional forced events-unavailable scenario / owner upstream issue decision",
         "steps": [
-          "Follow docs/windows-l3-verification-runbook.md section 4: run tools/windows_timer_probe separately in raw and public modes, retaining handle/nonzero, cleanup-returned, ticks, elapsed, exit/crash output, and native FFI evidence.",
-          "Validate event-available no-timer, event-unavailable timer fallback, and interleaved stale-poll suppression at Windows runtime.",
-          "If a MoUI FFI fix is needed, obtain separate owner approval before changing upstream."
+          "Provide or approve a Windows path that forces clipboard events unavailable, then validate timer fallback and interleaved stale-poll suppression; current raw/public probes already reproduced the FFI 0-tick gap.",
+          "Owner decides whether to register the reproduced MoUI timer FFI gap upstream.",
+          "If a MoUI FFI fix is later needed, obtain separate owner approval before changing upstream."
         ]
       },
       "upstream_dependency": {
         "depends_on_moui": true,
-        "details": "MoUI Windows timer FFI parameter-order/ABI issue is a static diagnosis candidate requiring Windows runtime confirmation; MoUI source was not changed and no issue was opened."
+        "details": "Windows raw/public probes reproduced the timer FFI parameter-order/ABI gap with 0 ticks, though the exact internal fix remains unproven; MoUI source was not changed and no issue was opened."
       },
       "evidence": [
         "docs/evidence/windows/final/report.md",
         "docs/windows-l3-verification-runbook.md",
+        "docs/evidence/windows/final/timer-probe-raw.txt",
+        "docs/evidence/windows/final/timer-probe-public.txt",
         "docs/evidence/windows/final/timer-probe.txt",
         "docs/evidence/windows/final/probe-build.txt",
         "tools/windows_timer_probe/main.mbt",
@@ -662,7 +728,7 @@
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows true machine / owner extra packaging probe",
         "steps": [
           "Independently query/prove AppUserModelID registration and packaged COM activator presence.",
           "Retain raw probe output and package manifest details as described in docs/windows-l3-verification-runbook.md section 2.5; do not infer registration from AppIdentity configuration."
@@ -710,7 +776,7 @@
       ],
       "next_verification": {
         "required": true,
-        "target": "Windows true machine / WinBot",
+        "target": "Windows physical machine LAPTOP-9MQ4MLTN session 1, owner physical input",
         "steps": [
           "Capture actual OS window state separately from Model.visible intent during hide and show cycles using docs/windows-l3-verification-runbook.md section 2.3."
         ]

@@ -9,7 +9,9 @@
 > **历史基线说明（2026-12-25 更新）**：本页保留 2026-12-24 在 Linux
 > X11/XFCE 上用 MoUI 0.11.2 采集的历史证据。当前仓库 pin 已升级为 MoUI
 > 0.11.3；Windows L3 的当前证据在
-> `docs/evidence/windows/final/report.md`。MoUI #170/#171/#172/#173/#174/#175
+> `docs/evidence/windows/final/report.md`，其中 2026-12-26 诊断轮已通过
+> Mac Bot handoff 交由 WinBot 完成自动步骤；owner 物理项仍 Unverified。MoUI
+> #170/#171/#172/#173/#174/#175
 > 均已关闭，0.11.3 已发布，当前 MoUI open issues 为 0；其中 #170/#171/#172/#174
 > 的相关修复已随 0.11.3 发布，但本轮没有重跑 Linux 0.11.3，因此本页历史
 > pass 不能当作 0.11.3 的回归结果。
@@ -26,11 +28,10 @@ MoDesk spike 已在真实 Linux X11/XFCE 桌面会话上跑通并留下证据：
 - 剪贴板变化发送 Dunst 真实 toast，物理点击/关闭产生 `Opened`/`Dismissed`；
 - 全局快捷键在宿主上不可用：portal 无 owner、激活超时，MoUI 返回 generic
   `Rejected`，未观测到真实 `Ctrl+Shift+D` 事件（#174），handler 只在单测中验证；
-- 本历史基线没有验证 Windows 与 macOS；旧的 WinBot handoff 未发送，因为
-  WinBot 当时未配对/不可达。后续 Windows 真机 L3 由 owner 在
-  LAPTOP-9MQ4MLTN 完成并推送 PR #2，当前证据见
-  `docs/evidence/windows/final/report.md`，不要与本页 0.11.2 Linux 证据合并
-  成同一轮验证。
+- 本页历史基线没有验证 Windows 与 macOS，不要与本页 0.11.2 Linux 证据合并
+  成同一轮验证。后续 Windows 真机 L3 由 owner 在 LAPTOP-9MQ4MLTN 完成并推送
+  PR #2，2026-12-26 诊断轮通过 Mac Bot handoff 交由 WinBot 自动取证；当前证据
+  和 owner 物理 Unverified 边界见 `docs/evidence/windows/final/report.md`。
 
 所有探针日志、D-Bus 记录、持久化 JSON、截图和命令输出都在
 `docs/evidence/`。本报告中的“通过”只覆盖证据明确展示的行为，不覆盖未运行平台。
@@ -136,9 +137,10 @@ MoDesk spike 已在真实 Linux X11/XFCE 桌面会话上跑通并留下证据：
 
 历史基线未验证：物理点击 Open/Quit leaf 在 MoUI 0.11.2 侧因 `EventGroup`
 缺失无法到达 app；macOS tray。Windows tray 不在本页 0.11.2 Linux 基线内：
-当前 Windows 0.11.3 真机中，owner 报告右下角隐藏区可见托盘且托盘功能可用，
-自动化日志仍为 `tray_set Failure`、UIA 未找到 `ToolbarWindow32`；物理交互与
-tray_set 失败诊断仍是 Windows 待重测项，详见 Windows final report。
+当前 Windows 0.11.3 诊断轮记录 early/delayed `tray_set` Success，raw probe
+`NIM_ADD`/`NIM_MODIFY`/`NIM_DELETE` TRUE 且 `get_last_error=0`；此前
+`tray_set Failure` 未复现且根因未证明，owner 物理 overflow/Open/Quit 仍
+Unverified，详见 Windows final report。
 
 ### Global shortcuts
 
@@ -162,7 +164,8 @@ tray_set 失败诊断仍是 Windows 待重测项，详见 Windows final report�
 
 历史基线未验证：macOS Carbon 热键。当前 Windows 0.11.3 证据见 final report：
 `RegisterHotKey` 已 Registered，owner 物理按键产生事件和 hide/show queued
-日志，但缺少中间 minimized/iconic 与恢复后状态的独立捕获，仍为 partial。
+日志；本轮诊断未按键，仍缺少中间 minimized/iconic 与恢复后状态的独立捕获，
+因此保持 partial。
 
 ### Clipboard history
 
@@ -187,10 +190,11 @@ tray_set 失败诊断仍是 Windows 待重测项，详见 Windows final report�
 
 历史基线未验证：macOS clipboard（0.11.2 文档仍为 `planned`）。剪贴板回写的
 外部 `xclip` 值未单独落盘，本历史页只以 app 日志 + 截图作为可点击回写证据。
-当前 Windows 0.11.3 分别记录：11 次事件捕获在内存中 pass；回写成功命令日志
-存在但独立 readback 是 worker 预置的同一 token，故 partial/unverified；JSON
-持久化在 app 内 `file write failed`，同 env/path 独立 fsprobe 成功但无
-`history.json`，故 failed。不要把本页 Linux pass 延伸成 Windows pass。
+当前 Windows 0.11.3 诊断轮记录：12 次 `changed=true` 事件捕获，capture 保持
+pass；`history_persist` items 1–8、JSON schema 1/8 entries/duplicate 0、重启
+`history_load` items=8，persistence 本轮 pass；此前 rerun4 readback 是预置
+同 token，本轮 `Copy back #2` 未被物理点击，write-back 仍 partial。不要把本页
+Linux pass 延伸成 Windows pass。
 
 ### Notifications
 
@@ -217,10 +221,10 @@ tray_set 失败诊断仍是 Windows 待重测项，详见 Windows final report�
 历史基线未验证：`ActionInvoked("open")` 的物理触发（Dunst 侧未观测到具名
 action；本次物理点击走 `default`）；`notification Opened` 试图恢复窗口失败是
 当时共享 show gap（#171），不是通知投递失败；macOS 通知未运行。当前 Windows
-0.11.3 真机已记录带 actions 的请求被拒：
-`Windows toast action buttons are not supported; send without actions`；尚无
-toast、打包 COM activator / 已注册 AUMID 独立探针和通知事件路径。后续代码已
-对该精确拒绝消息增加无 action 重试（仅本地逻辑测试），Windows 运行时仍待重测。
+0.11.3 诊断轮记录 12 次带 `open` action 请求 Failure，随后 12 次 actionless
+fallback 记录 `notification_fallback outcome=Success`；具名 action buttons
+仍不可用，物理 toast 显示/点击和 event delivery 仍 Unverified，COM activator /
+AUMID 注册也未独立探针。
 
 ## MoUI 缺口与 issue（历史提交时状态）
 
@@ -253,6 +257,7 @@ toast、打包 COM activator / 已注册 AUMID 独立探针和通知事件路径
    `@platform_host.app_environment(...)` 和 `quit` 回调。静态 agent 截图保留
    空环境以显示显式 `Unavailable`，避免误判。
 5. 历史 0.11.2 提交当时没有 Windows/macOS 入口；当时的 `moui package --json`
-   只列出 `web`、`linux`；旧 WinBot handoff 未发送。后续 owner 已在真机完成
-   Windows L3 并推送 PR #2，当前仓库有 Windows Skia 入口和 Windows 证据；
-   仍需重测的 Windows 项见 `docs/windows-l3-handoff.md`。
+   只列出 `web`、`linux`。后续 owner 已在真机完成 Windows L3 并推送 PR #2，
+   2026-12-26 诊断轮通过 Mac Bot handoff 交由 WinBot 自动取证；当前仓库有
+   Windows Skia 入口和 Windows 证据，剩余 owner 物理项见
+   `docs/windows-l3-handoff.md`。
