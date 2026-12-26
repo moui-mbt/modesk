@@ -1,0 +1,42 @@
+moon : Using cached moonbitlang/x@0.5.6
+所在位置 C:\Users\chuang\.orca\chat-scratch\74fd1064d5f487bd15740ded28a7e7a5\build-fsprobe-env.ps1:3 字符: 1
++ moon build . --target native --release 2>&1 | Out-File 'C:\Users\chua ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Using cached moonbitlang/x@0.5.6:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+io_unix.c
+openssl.c
+epoll.c
+kqueue.c
+c_buffer.c
+runtime.c
+dir.c
+event_bus.c
+process.c
+fd_util.c
+io_windows.c
+iocp.c
+fs.c
+env.c
+signal.c
+fs_native.c
+watch_inotify.c
+schannel.c
+stdio.c
+watch_kqueue.c
+utf.c
+socket.c
+sync_io.c
+backtrace.c
+thread_pool.c
+fsprobe-env.c
+tty.c
+watch_windows.c
+  姝ｅ湪鍒涘缓搴?C:\Users\chuang\AppData\Local\Temp\moonfs-env\_build\native\release\build\fsprobe-env.lib 鍜屽璞?C:\Users\chuan
+g\AppData\Local\Temp\moonfs-env\_build\native\release\build\fsprobe-env.exp
+Finished. moon: ran 34 tasks, now up to date
+Artifacts:
+  fsprobe-env  native  C:\Users\chuang\AppData\Local\Temp\moonfs-env\_build\native\release\build\fsprobe-env.exe
+exit=0
+FullName : C:\Users\chuang\AppData\Local\Temp\moonfs-env\_build\native\release\build\fsprobe-env.exe
+Length   : 203776

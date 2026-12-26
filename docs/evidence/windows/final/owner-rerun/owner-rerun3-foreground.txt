@@ -1,0 +1,37 @@
+﻿foreground capture 2026-12-25T13:18:50.0769297+08:00 pid=16996
+hwnd=723276 title=[MoDesk] class=[MBWWindowClass] getRect=True rect=101,101,1060,812 iconic=False visible=True foreground_before=461040 mainWinTitle=[MoDesk]
+SetForegroundWindow returned True foreground_after=723276 rect2=101,101,1060,812 iconic=False visible=True
+full shot 1440x960 -> owner-rerun3-foreground-screen.png
+window shot 959x711 at (101,101) -> owner-rerun3-foreground-window.png
+uia top-level windows: 1
+System.Windows.Automation.ControlType name=[MoDesk] rect=268,249,385,290 w=117 h=41 center=326,270
+System.Windows.Automation.ControlType name=[Window intent: visible] rect=412,256,601,283 w=189 h=27 center=506,270
+System.Windows.Automation.ControlType name=[Ctrl+Shift+D · tray Open/Quit · clipboard JSON] rect=640,256,1049,283 w=409 h=27 center=844,270
+System.Windows.Automation.ControlType name=[Desktop-services evidence probe · MoUI 0.11.3 · poll 250 ms · history limit 8] rect=268,298,1474,323 w=1206 h=25 center=871,310
+System.Windows.Automation.ControlType name=[Tray] rect=268,340,508,381 w=240 h=41 center=388,360
+System.Windows.Automation.ControlType name=[Unavailable: platform-error: Windows tray item could not be created] rect=523,349,1423,374 w=900 h=25 center=973,362
+System.Windows.Automation.ControlType name=[Global shortcut] rect=268,390,508,431 w=240 h=41 center=388,410
+System.Windows.Automation.ControlType name=[Registered: Ctrl+Shift+D] rect=523,398,1423,423 w=900 h=25 center=973,410
+System.Windows.Automation.ControlType name=[Clipboard] rect=268,439,508,480 w=240 h=41 center=388,460
+System.Windows.Automation.ControlType name=[Waiting for first clipboard poll] rect=523,447,1423,472 w=900 h=25 center=973,460
+System.Windows.Automation.ControlType name=[Notifications] rect=268,489,508,530 w=240 h=41 center=388,510
+System.Windows.Automation.ControlType name=[Idle] rect=523,497,1423,522 w=900 h=25 center=973,510
+System.Windows.Automation.ControlType name=[History file] rect=268,538,508,579 w=240 h=41 center=388,558
+System.Windows.Automation.ControlType name=[Unavailable: unavailable: file does not exist] rect=523,546,1423,571 w=900 h=25 center=973,558
+System.Windows.Automation.ControlType name=[Event sources] rect=268,587,508,628 w=240 h=41 center=388,608
+System.Windows.Automation.ControlType name=[tray=true shortcut=true notification=false timer=true clipboard_events=true] rect=523,596,1423,621 w=900 h=25 center=973,608
+System.Windows.Automation.ControlType name=[Window control caps: minimize=true maximize=true fullscreen=true · show/unminimize=true · intent: Show intent: show queued] rect=268,637,1474,662 w=1206 h=25 center=871,650
+System.Windows.Automation.ControlType name=[History path: C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\history.json] rect=268,670,1474,701 w=1206 h=31 center=871,686
+System.Windows.Automation.ControlType name=[Clipboard history] rect=268,718,517,759 w=249 h=41 center=392,738
+System.Windows.Automation.ControlType name=[newest 3 · model limit 8] rect=764,726,971,751 w=207 h=25 center=868,738
+System.Windows.Automation.ControlType name=[Poll clipboard now] rect=1219,709,1474,769 w=255 h=60 center=1346,739
+System.Windows.Automation.ControlType name=[No clipboard entries yet. Copy text in another app; clipboard change events (or the timer poll) capture it into JSON history.] rect=268,777,1474,828 w=1206 h=51 center=871,802
+System.Windows.Automation.ControlType name=[Recent desktop-service events] rect=268,835,702,876 w=434 h=41 center=485,856
+System.Windows.Automation.ControlType name=[newest 5 · model max 14] rect=1256,843,1473,868 w=217 h=25 center=1364,856
+System.Windows.Automation.ControlType name=[• Ctrl+Shift+D event -> show intent requested] rect=268,885,1474,910 w=1206 h=25 center=871,898
+System.Windows.Automation.ControlType name=[• global shortcut Ctrl+Shift+D -> visible intent requested (show queued or unavailable)] rect=268,915,1474,940 w=1206 h=25 center=871,928
+System.Windows.Automation.ControlType name=[• Ctrl+Shift+D event -> hide intent requested (minimize)] rect=268,945,1474,970 w=1206 h=25 center=871,958
+System.Windows.Automation.ControlType name=[• Ctrl+Shift+D event -> show intent requested] rect=268,975,1474,1000 w=1206 h=25 center=871,988
+System.Windows.Automation.ControlType name=[• global shortcut Ctrl+Shift+D -> visible intent requested (show queued or unavailable)] rect=268,1005,1474,1030 w=1206 h=25 center=871,1018
+clipboard_now=[MODESK_RESULT ]
+done

@@ -1,0 +1,35 @@
+Notification send evidence — Windows, MoUI 0.11.3, session 1, PID 22540
+
+MoDesk requests a notification with an `open` action on every clipboard capture.
+On MoUI 0.11.3 the Windows platform channel explicitly rejects action buttons, so
+the request fails before any toast is shown. The action was NOT removed from the
+app to manufacture a success; this failure is the recorded result.
+
+From app-stdout.txt (clean exit 0, 2026-12-25T11:17:36+08:00):
+
+MODESK_TRACE notification_request id=modesk-clipboard-1 reason=clipboard-changed action=open
+MODESK_RESULT notification_send outcome=Failure id=modesk-clipboard-1 code=unavailable message=Windows toast action buttons are not supported; send without actions
+
+UIA independent observation (uia-shortpath.txt, 2026-12-25T11:16:53+08:00):
+
+TEXT name=[Notifications]
+TEXT name=[Unavailable: unavailable: Windows toast action buttons are not supported; send without actions]
+
+Source (0.11.3 dependency, .mooncakes/wzzc-dev/moui/backend/windows/windows_platform_channel.mbt):
+  "Windows toast action buttons are not supported; send without actions"
+
+Toast click / action activation: Unverified.
+  The send itself is rejected above, so no toast existed to click.
+  environment.txt records AppIdentity configuration `dev.moui.modesk` only;
+  moui-package-windows.txt records manifest validation skipped (validator script
+  not found). This raw evidence has no independent probe proving a packaged COM
+  activator or registered AUMID. The runtime init records notification_events=false
+  (Event sources line: tray=true shortcut=true notification=false timer=true
+   clipboard_events=true), so no event-delivery path was observed; the committed
+  evidence does not establish the internal source implementation state.
+
+Follow-up code note (not exercised in this raw Windows run):
+  MoDesk now retries the same notification content with actions=[] only after the
+  exact rejection message above. That fallback is covered by a local fake-service
+  test only; Windows runtime delivery, AUMID registration, COM activation, and
+  toast click/action remain unverified.

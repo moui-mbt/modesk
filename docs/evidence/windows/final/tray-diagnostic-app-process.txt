@@ -1,0 +1,5 @@
+﻿Id=20924
+ProcessName=windows_skia
+SessionId=1
+StartTime=2026-12-26T20:09:53.3403124+08:00
+Path=C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\windows_skia\windows_skia.exe

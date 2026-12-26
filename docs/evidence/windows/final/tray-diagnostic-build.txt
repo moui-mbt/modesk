@@ -1,0 +1,23 @@
+=== moon update ===
+Registry index updated successfully
+Symbols updated successfully
+COMMAND_EXIT=0
+=== moon check ===
+Finished. moon: no work to do
+COMMAND_EXIT=0
+=== moon build windows_skia ===
+LINK : warning LNK4044: 无法识别的选项�?luser32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lgdi32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lkernel32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lole32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?loleaut32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lshell32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?ldwmapi”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?limm32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?ladvapi32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lshcore”；已忽�?
+  正在创建�?C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\windows_skia\windows_skia.lib 和对�?C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\windows_skia\windows_skia.exp
+Finished. moon: ran 1 task, now up to date
+Artifacts:
+  moui-mbt/modesk/windows_skia  native  C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\windows_skia\windows_skia.exe
+COMMAND_EXIT=0

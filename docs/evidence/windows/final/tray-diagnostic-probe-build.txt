@@ -1,0 +1,7 @@
+=== moon build windows_tray_probe ===
+windows_tray_probe_stub.c
+  正在创建�?C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\tools\windows_tray_probe\windows_tray_probe.lib 和对�?C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\tools\windows_tray_probe\windows_tray_probe.exp
+Finished. moon: ran 5 tasks, now up to date
+Artifacts:
+  moui-mbt/modesk/tools/windows_tray_probe  native  C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\tools\windows_tray_probe\windows_tray_probe.exe
+COMMAND_EXIT=0

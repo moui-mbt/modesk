@@ -1,0 +1,10 @@
+﻿probe timestamp=2026-12-26T22:06:13.1472520+08:00
+source=independent-win32-query (neutral probe, no hide/show label)
+pid=20924;windows=6;visible_windows=1;iconic_windows=0
+hwnd=0x609DA;visible=True;iconic=False;toolwindow=False;title=[MoDesk]
+hwnd=0x6507BA;visible=False;iconic=False;toolwindow=True;title=[]
+hwnd=0x6D00F4;visible=False;iconic=False;toolwindow=True;title=[]
+hwnd=0x29075C;visible=False;iconic=False;toolwindow=True;title=[]
+hwnd=0xD07F0;visible=False;iconic=False;toolwindow=False;title=[MSCTFIME UI]
+hwnd=0x16086C;visible=False;iconic=False;toolwindow=False;title=[Default IME]
+clipboard_now=[MODESK_CLIPBOARD_BASELINE_TOKEN_2026-12-26]

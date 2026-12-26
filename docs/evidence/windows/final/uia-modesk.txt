@@ -1,0 +1,37 @@
+uia dump 2026-12-25T11:08:43.1291912+08:00 pid=6836
+top-level windows: 1
+WINDOW name=[] type=ControlType.Group enabled=True
+descendants: 32
+  ControlType.Text name=[MoDesk] enabled=True
+  ControlType.Text name=[Window intent: visible] enabled=True
+  ControlType.Text name=[Ctrl+Shift+D · tray Open/Quit · clipboard JSON] enabled=True
+  ControlType.Text name=[Desktop-services evidence probe · MoUI 0.11.3 · poll 250 ms · history limit 8] enabled=True
+  ControlType.Separator name=[] enabled=True
+  ControlType.Text name=[Tray] enabled=True
+  ControlType.Text name=[Unavailable: platform-error: Windows tray item could not be created] enabled=True
+  ControlType.Text name=[Global shortcut] enabled=True
+  ControlType.Text name=[Registered: Ctrl+Shift+D] enabled=True
+  ControlType.Text name=[Clipboard] enabled=True
+  ControlType.Text name=[Changed: captured clipboard text] enabled=True
+  ControlType.Text name=[Notifications] enabled=True
+  ControlType.Text name=[Unavailable: unavailable: Windows toast action buttons are not supported; send without actions] enabled=True
+  ControlType.Text name=[History file] enabled=True
+  ControlType.Text name=[Unavailable: unavailable: file write failed] enabled=True
+  ControlType.Text name=[Event sources] enabled=True
+  ControlType.Text name=[tray=true shortcut=true notification=false timer=true clipboard_events=true] enabled=True
+  ControlType.Text name=[Window control caps: minimize=true maximize=true fullscreen=true · show/unminimize=true · intent: Visible] enabled=True
+  ControlType.Text name=[History path: C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\history.json] enabled=True
+  ControlType.Text name=[Clipboard history] enabled=True
+  ControlType.Text name=[newest 3 · model limit 8] enabled=True
+  ControlType.Button name=[Poll clipboard now] enabled=True
+  ControlType.Button name=[Copy back #1 · MODESK_CLIPBOARD_NATIVE_KILO_2026-12-25] enabled=True
+  ControlType.Button name=[Copy back #2 · MODESK_CLIPBOARD_EVIDENCE_WIN_JULIET_2026-12-25] enabled=True
+  ControlType.Button name=[Copy back #3 · MODESK_CLIPBOARD_EVIDENCE_WIN_INDIA_2026-12-25] enabled=True
+  ControlType.Text name=[Recent desktop-service events] enabled=True
+  ControlType.Text name=[newest 5 · model max 14] enabled=True
+  ControlType.Text name=[• notification unavailable: unavailable - Windows toast action buttons are not supported; send without actions] enabled=True
+  ControlType.Text name=[• history persistence unavailable: unavailable - file write failed] enabled=True
+  ControlType.Text name=[• clipboard changed -> history #11: MODESK_CLIPBOARD_NATIVE_KILO_2026-12-25] enabled=True
+  ControlType.Text name=[• notification unavailable: unavailable - Windows toast action buttons are not supported; send without actions] enabled=True
+  ControlType.Text name=[• history persistence unavailable: unavailable - file write failed] enabled=True
+done

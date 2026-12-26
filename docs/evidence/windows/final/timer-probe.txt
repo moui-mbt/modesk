@@ -1,0 +1,9 @@
+﻿=== raw (exit=0) ===
+PROBE_EXIT=0
+MODESK_WINDOWS_TIMER_PROBE version=1 platform=windows;mode=raw;delay_ms=3000;interval_ms=250;context=platform=windows;pid=9096;tid=22228;session=1;windows=0;visible=0;iconic=0;hidden_tool=0;shell_tray=0x101b0;shell_window=0x101d8;foreground=0x2609ce;window_station_nonzero=true;thread_desktop_nonzero=true;first_visible=0x0;first_visible_tool=false
+MODESK_WINDOWS_TIMER_PROBE path=raw;start_handle_nonzero=true;start_handle_value=2440028526048;start_elapsed_ms=0
+MODESK_WINDOWS_TIMER_PROBE path=raw;result_ticks=0;elapsed_ms=3015;cancel_called=false;cancel_reason=nonzero-handle-zero-ticks-skipped-dereference
+=== public (exit=0) ===
+PROBE_EXIT=0
+MODESK_WINDOWS_TIMER_PROBE version=1 platform=windows;mode=public;delay_ms=3000;interval_ms=250;context=platform=windows;pid=9504;tid=21656;session=1;windows=0;visible=0;iconic=0;hidden_tool=0;shell_tray=0x101b0;shell_window=0x101d8;foreground=0x2609ce;window_station_nonzero=true;thread_desktop_nonzero=true;first_visible=0x0;first_visible_tool=false
+MODESK_WINDOWS_TIMER_PROBE path=public;cleanup_returned_some=true;result_ticks=0;elapsed_ms=3016;post_cancel_ticks=0

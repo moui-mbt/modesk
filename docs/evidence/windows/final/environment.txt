@@ -1,0 +1,83 @@
+=== HOST (Windows 11, physical machine) ===
+hostname: LAPTOP-9MQ4MLTN
+user: chuang
+date_utc: 2026-12-25T02:32:37.6563980Z
+date_local: 2026-12-25T10:32:37.6621196+08:00
+caption: Microsoft Windows 11 Pro
+version: 10.0.26300
+build: 26300
+manufacturer: HUAWEI
+model: KLVL-WXX9
+system_type: x64-based PC
+physical_machine: True
+bios: HUAWEI 1.22
+
+=== SESSIONS ===
+agent_shell_session_id: 0 (services; non-interactive)
+interactive_console_session_id: 1 (console user chuang)
+NOTE: GUI evidence was captured only from session 1 via scheduled tasks
+      (New-ScheduledTaskPrincipal -LogonType Interactive -RunLevel Limited).
+      No evidence was taken from session 0.
+
+=== DISPLAY ===
+adapter: GameViewer Virtual Display Adapter driver=15.6.5.199 video_mode=2560x1440@144Hz
+adapter: AMD Radeon(TM) Graphics driver=31.0.21921.1000 video_mode=2160x1440@60Hz
+dpi_system: 96 scale_pct: 100
+applied_dpi_user: 144 scale_pct: 150 (user applied DPI 144 = 150%)
+virtual_screen (session 1 screenshot capture): 1463x823
+app_window logical: 1000x800 -> physical 571x457 at 150% scaling
+
+=== TOOLCHAIN ===
+moon: moon 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moon.exe
+moonc: v1.0.0-rc1
+git: git version 2.54.0.windows.1
+powershell: 5.1.26100.10248
+moui CLI: NOT on PATH; built from the local MoUI checkout (C:\Users\chuang\code\MoUI)
+         and used only for `moui package windows`. No MoUI repo files were changed.
+vs_installation: Visual Studio 2022 BuildTools 14.44.35207
+                 C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools
+                 (vswhere -latest returns [] but vcvarsall.bat works)
+vcpkg_zlib_installed: True
+                 C:\Users\chuang\code\MoUI\.tools\vcpkg-msvc\installed\x64-windows
+
+=== REPO ===
+branch: wzzc-dev/modesk-windows-l3
+baseline_commit: a9690a074b866d3eeca1c6b4b3b8c27e35d32d0c
+                 (2026-12-25 09:33:09 +0800, Merge pull request #1 from moui-mbt/chore/moui-0.11.3)
+origin: https://github.com/moui-mbt/modesk (fetch)
+origin: https://github.com/moui-mbt/modesk (push)
+moon_mod_pin:
+name = "moui-mbt/modesk"
+
+version = "0.1.0"
+
+preferred_target = "native"
+
+import {
+  "wzzc-dev/moui@0.11.3",
+  "wzzc-dev/moui_web_renderer@0.11.3",
+  "wzzc-dev/moui_skia_renderer@0.11.3",
+}
+
+=== PACKAGED EXE (final evidence build) ===
+command: moui package windows . --debug --no-build --name MoDesk --json
+path: dist/windows/MoDesk/MoDesk.exe
+size_bytes: 13498368
+sha256: 4b4d180add0cee94adb5986435eae43e07be6878b935297dba656ec99b8e54fc
+icudtl.dat: copied from the moui_skia prebuilt cache (release/dev-6d73578a36/windows-Release-x64-static/package/out/Release-windows-x64/icudtl.dat)
+icudtl.dat sha256: 9ae98c06cbb0ea43c5cd6b5725310c008c65e46072421a1118cb88e1de9a8b92
+identity/aumid: dev.moui.modesk (AppIdentity in windows_skia/main.mbt)
+
+=== LAUNCH (session 1) ===
+launcher: scheduled task running inner-app7.ps1 (ProcessStartInfo, UseShellExecute=$false,
+          RedirectStandardOutput/Error=$true, WaitForExit, then ReadToEndAsync -> app-stdout.txt / app-stderr.txt)
+exe: C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\dist\windows\MoDesk\MoDesk.exe
+cwd: C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\dist\windows\MoDesk
+env: MODESK_HISTORY_PATH=C:\Users\chuang\modesk-hist-test.json
+     MODESK_CLIPBOARD_POLL_MS=250
+     MODESK_HISTORY_LIMIT=8
+pid: 22540 (session 1, started 2026-12-25T11:16:27+08:00)
+exit: clean exit code 0 via CloseMainWindow (window close) at 2026-12-25T11:17:36+08:00
+      (no Stop-Process -Force; stdout/stderr were only flushed on clean exit)
+earlier run: pid 6836 (session 1, 11:03:43-11:12) with
+     MODESK_HISTORY_PATH=...docs\evidence\windows\final\history.json

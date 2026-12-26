@@ -1,0 +1,37 @@
+﻿after-seed capture 2026-12-25T16:13:52.1594711+08:00 pid=9052
+hwnd=788576 title=[MoDesk] class=[MBWWindowClass] getRect=True rect=101,101,768,634 iconic=False visible=True foreground_before=2361558 mainWinTitle=[MoDesk]
+SetForegroundWindow returned True foreground_after=788576 rect2=101,101,768,634 iconic=False visible=True
+full shot 1440x960 -> owner-rerun4-after-seed-screen.png
+window shot 667x533 at (101,101) -> owner-rerun4-after-seed-window.png
+uia top-level windows: 1
+System.Windows.Automation.ControlType name=[MoDesk] rect=190,224,307,265 w=117 h=41 center=248,244
+System.Windows.Automation.ControlType name=[Window intent: visible] rect=334,231,523,258 w=189 h=27 center=428,244
+System.Windows.Automation.ControlType name=[Ctrl+Shift+D · tray Open/Quit · clipboard JSON] rect=562,231,971,258 w=409 h=27 center=766,244
+System.Windows.Automation.ControlType name=[Desktop-services evidence probe · MoUI 0.11.3 · poll 250 ms · history limit 8] rect=190,273,1396,298 w=1206 h=25 center=793,286
+System.Windows.Automation.ControlType name=[Tray] rect=190,315,430,356 w=240 h=41 center=310,336
+System.Windows.Automation.ControlType name=[Unavailable: platform-error: Windows tray item could not be created] rect=445,324,1345,349 w=900 h=25 center=895,336
+System.Windows.Automation.ControlType name=[Global shortcut] rect=190,365,430,406 w=240 h=41 center=310,386
+System.Windows.Automation.ControlType name=[Registered: Ctrl+Shift+D] rect=445,373,1345,398 w=900 h=25 center=895,386
+System.Windows.Automation.ControlType name=[Clipboard] rect=190,414,430,455 w=240 h=41 center=310,434
+System.Windows.Automation.ControlType name=[Unchanged: clipboard text matches last capture] rect=445,422,1345,447 w=900 h=25 center=895,434
+System.Windows.Automation.ControlType name=[Notifications] rect=190,464,430,505 w=240 h=41 center=310,484
+System.Windows.Automation.ControlType name=[Unavailable: unavailable: Windows toast action buttons are not supported; send without actions] rect=445,472,1345,497 w=900 h=25 center=895,484
+System.Windows.Automation.ControlType name=[History file] rect=190,513,430,554 w=240 h=41 center=310,534
+System.Windows.Automation.ControlType name=[Unavailable: unavailable: file write failed] rect=445,521,1345,546 w=900 h=25 center=895,534
+System.Windows.Automation.ControlType name=[Event sources] rect=190,562,430,603 w=240 h=41 center=310,582
+System.Windows.Automation.ControlType name=[tray=true shortcut=true notification=false timer=true clipboard_events=true] rect=445,571,1345,596 w=900 h=25 center=895,584
+System.Windows.Automation.ControlType name=[Window control caps: minimize=true maximize=true fullscreen=true · show/unminimize=true · intent: Visible] rect=190,612,1396,637 w=1206 h=25 center=793,624
+System.Windows.Automation.ControlType name=[History path: C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\history.json] rect=190,645,1396,676 w=1206 h=31 center=793,660
+System.Windows.Automation.ControlType name=[Clipboard history] rect=190,693,439,734 w=249 h=41 center=314,714
+System.Windows.Automation.ControlType name=[newest 3 · model limit 8] rect=686,701,893,726 w=207 h=25 center=790,714
+System.Windows.Automation.ControlType name=[Poll clipboard now] rect=1141,684,1396,744 w=255 h=60 center=1268,714
+System.Windows.Automation.ControlType name=[Copy back #1 · MODESK_CLIPBOARD_RERUN4_TOKEN_2026-12-25] rect=190,752,1396,812 w=1206 h=60 center=793,782
+System.Windows.Automation.ControlType name=[Recent desktop-service events] rect=190,819,624,860 w=434 h=41 center=407,840
+System.Windows.Automation.ControlType name=[newest 5 · model max 14] rect=1178,827,1395,852 w=217 h=25 center=1286,840
+System.Windows.Automation.ControlType name=[• notification unavailable: unavailable - Windows toast action buttons are not supported; send without actions] rect=190,869,1396,894 w=1206 h=25 center=793,882
+System.Windows.Automation.ControlType name=[• history persistence unavailable: unavailable - file write failed] rect=190,899,1396,924 w=1206 h=25 center=793,912
+System.Windows.Automation.ControlType name=[• clipboard changed -> history #1: MODESK_CLIPBOARD_RERUN4_TOKEN_2026-12-25] rect=190,929,1396,954 w=1206 h=25 center=793,942
+System.Windows.Automation.ControlType name=[• clipboard read unavailable: unavailable - clipboard does not contain text] rect=190,959,1396,984 w=1206 h=25 center=793,972
+System.Windows.Automation.ControlType name=[• history read unavailable: unavailable - file does not exist] rect=190,989,1396,1014 w=1206 h=25 center=793,1002
+clipboard_now=[MODESK_CLIPBOARD_RERUN4_TOKEN_2026-12-25]
+done

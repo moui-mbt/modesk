@@ -1,0 +1,6 @@
+﻿MODESK_TRACE init tray=MoDesk actions=Open,Quit shortcut=Ctrl+Shift+D history_path=C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\history.json poll_ms=250 history_limit=8 tray_events=true shortcut_events=true notification_events=false timer=true clipboard_events=true
+MODESK_RESULT tray_set outcome=Failure code=platform-error message=Windows tray item could not be created
+MODESK_RESULT shortcut_register outcome=Conflict shortcut=Ctrl+Shift+D
+MODESK_RESULT history_load outcome=Failure code=unavailable message=file does not exist
+Windows renderer route: presenter_route=skia-hybrid; surface_route=direct3d-gpu; surface_gpu=true; gpu_context=available; present_kind=host-gpu-surface; dimensions=978x744
+
