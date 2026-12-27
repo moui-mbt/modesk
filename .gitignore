@@ -11,3 +11,4 @@
 !docs/evidence/linux/final/*.log
 *.tmp
 .DS_Store
+!docs/evidence/windows/final/*.log

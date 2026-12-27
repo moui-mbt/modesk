@@ -1,10 +1,20 @@
-# MoDesk spike 证据报告
+# MoDesk spike 证据报告（Linux 0.11.2 历史基线）
 
 - 日期：2026-12-24（Asia/Shanghai）
 - 仓库：`moui-mbt/modesk`
 - MoUI 依赖：`wzzc-dev/moui@0.11.2`
 - 本地核对源码 HEAD：`ea3fd50fd2d7c7f06c8ed5c6a0248e01f0791a45`
 - CLI：`moui 0.11.2`（可直接运行，无 fallback 摩擦）
+
+> **历史基线说明（2026-12-25 更新）**：本页保留 2026-12-24 在 Linux
+> X11/XFCE 上用 MoUI 0.11.2 采集的历史证据。当前仓库 pin 已升级为 MoUI
+> 0.11.3；Windows L3 的当前证据在
+> `docs/evidence/windows/final/report.md`，其中 2026-12-26 诊断轮已通过
+> Mac Bot handoff 交由 WinBot 完成自动步骤；owner 物理项仍 Unverified。MoUI
+> #170/#171/#172/#173/#174/#175
+> 均已关闭，0.11.3 已发布，当前 MoUI open issues 为 0；其中 #170/#171/#172/#174
+> 的相关修复已随 0.11.3 发布，但本轮没有重跑 Linux 0.11.3，因此本页历史
+> pass 不能当作 0.11.3 的回归结果。
 
 ## 结论
 
@@ -18,11 +28,14 @@ MoDesk spike 已在真实 Linux X11/XFCE 桌面会话上跑通并留下证据：
 - 剪贴板变化发送 Dunst 真实 toast，物理点击/关闭产生 `Opened`/`Dismissed`；
 - 全局快捷键在宿主上不可用：portal 无 owner、激活超时，MoUI 返回 generic
   `Rejected`，未观测到真实 `Ctrl+Shift+D` 事件（#174），handler 只在单测中验证；
-- Windows 与 macOS 未在本机验证。Windows 步骤交 WinBot，见
-  `docs/windows-l3-handoff.md`。
+- 本页历史基线没有验证 Windows 与 macOS，不要与本页 0.11.2 Linux 证据合并
+  成同一轮验证。后续 Windows 真机 L3 由 owner 在 LAPTOP-9MQ4MLTN 完成并推送
+  PR #2，2026-12-26 诊断轮通过 Mac Bot handoff 交由 WinBot 自动取证；当前证据
+  和 owner 物理 Unverified 边界见 `docs/evidence/windows/final/report.md`。
 
 所有探针日志、D-Bus 记录、持久化 JSON、截图和命令输出都在
 `docs/evidence/`。本报告中的“通过”只覆盖证据明确展示的行为，不覆盖未运行平台。
+本页仅覆盖 0.11.2 Linux 历史基线；Linux 0.11.3 未重跑。
 
 ## 宿主事实
 
@@ -41,12 +54,14 @@ MoDesk spike 已在真实 Linux X11/XFCE 桌面会话上跑通并留下证据：
   无 owner；`org.freedesktop.impl.portal.desktop.gtk` 同为 activatable。
 - Vulkan 链接 shim：`/home/chuang/.local/lib/libvulkan.so -> /usr/lib/x86_64-linux-gnu/libvulkan.so.1`。
 
-补充：本地 MoUI 源码矩阵与任务概述略有版本差异。按 HEAD `ea3fd50` 的
+补充：本地 MoUI 源码矩阵与任务概述略有版本差异。按历史 HEAD `ea3fd50` 的
 `docs/desktop-services.md`：Linux `tray` / `global_shortcuts` / `clipboard`
 为 `degraded`、`notifications` 为 `available`；Windows `tray` /
 `notifications` / `global_shortcuts` / `clipboard` 均为 `degraded`；macOS
 `clipboard` 为 `planned`，`tray` / `notifications` / `global_shortcuts` 已标记
-`available`。本轮仍只把 Linux 实跑作为证据，不宣称 Windows/macOS 验证。
+`available`。这些是 0.11.2 历史记录；当前 Windows 0.11.3 的能力与证据缺口以
+`docs/evidence/windows/final/report.md` 和
+`checks/desktop-capabilities.json` 为准。
 
 ## 构建与 agent 门禁
 
@@ -88,11 +103,11 @@ MoDesk spike 已在真实 Linux X11/XFCE 桌面会话上跑通并留下证据：
 
 这些是逻辑覆盖，不是宿主事件证据；宿主证据见下文。
 
-## 逐能力结果
+## 逐能力结果（MoUI 0.11.2 Linux 历史基线）
 
 ### Tray
 
-**状态：部分通过（Linux X11/XFCE）。**
+**历史状态：部分通过（MoUI 0.11.2，Linux X11/XFCE）。**
 
 已验证：
 
@@ -120,12 +135,16 @@ MoDesk spike 已在真实 Linux X11/XFCE 桌面会话上跑通并留下证据：
    这是通过宿主入口注入的 `quit=() => @env.exit(0)`；MoUI 没有 app-facing
    quit intent（#173）。
 
-未验证：物理点击 Open/Quit leaf 在 MoUI 侧因 `EventGroup` 缺失无法到达 app；
-Windows tray 可见性/菜单/UIA 动作；macOS tray。Windows 交接在 handoff。
+历史基线未验证：物理点击 Open/Quit leaf 在 MoUI 0.11.2 侧因 `EventGroup`
+缺失无法到达 app；macOS tray。Windows tray 不在本页 0.11.2 Linux 基线内：
+当前 Windows 0.11.3 诊断轮记录 early/delayed `tray_set` Success，raw probe
+`NIM_ADD`/`NIM_MODIFY`/`NIM_DELETE` TRUE 且 `get_last_error=0`；此前
+`tray_set Failure` 未复现且根因未证明，owner 物理 overflow/Open/Quit 仍
+Unverified，详见 Windows final report。
 
 ### Global shortcuts
 
-**状态：宿主上不可用/未验证（Linux X11/XFCE）。**
+**历史状态：宿主上不可用/未验证（MoUI 0.11.2，Linux X11/XFCE）。**
 
 1. 启动时调用 `global-shortcut.register` 注册 `Ctrl+Shift+D`。
 2. `org.freedesktop.portal.Desktop` 在 bus name 列表中是 activatable 但没有
@@ -143,12 +162,14 @@ Windows tray 可见性/菜单/UIA 动作；macOS tray。Windows 交接在 handof
    事件。因此“触发时切换显示/隐藏”在宿主上未验证；handler 分支仅在
    `moon test` 中覆盖。
 
-未验证：Windows `RegisterHotKey` + 真实物理按键；macOS Carbon 热键。即使
-Windows 注册并触发成功，第二次显示也会遇到 #171 的 show/unminimize 缺口。
+历史基线未验证：macOS Carbon 热键。当前 Windows 0.11.3 证据见 final report：
+`RegisterHotKey` 已 Registered，owner 物理按键产生事件和 hide/show queued
+日志；本轮诊断未按键，仍缺少中间 minimized/iconic 与恢复后状态的独立捕获，
+因此保持 partial。
 
 ### Clipboard history
 
-**状态：通过（Linux X11/XFCE）。**
+**历史状态：通过（MoUI 0.11.2，Linux X11/XFCE）。**
 
 1. MoUI 没有剪贴板变化事件（#172），app 用 timer 每 250 ms 轮询
    `clipboard().read_text()`。
@@ -167,13 +188,17 @@ Windows 注册并触发成功，第二次显示也会遇到 #171 的 show/unmini
    `screen-history-writeback.png` 显示状态 `History item written back to clipboard`
    以及事件 `clipboard writeback succeeded: ...DELTA...`。
 
-未验证：Windows `CF_UNICODETEXT` 轮询/持久化/回写及通知限制；macOS clipboard
-（文档仍为 `planned`）。剪贴板回写的外部 `xclip` 值未单独落盘，本报告只以
-app 日志 + 截图作为可点击回写证据。
+历史基线未验证：macOS clipboard（0.11.2 文档仍为 `planned`）。剪贴板回写的
+外部 `xclip` 值未单独落盘，本历史页只以 app 日志 + 截图作为可点击回写证据。
+当前 Windows 0.11.3 诊断轮记录：12 次 `changed=true` 事件捕获，capture 保持
+pass；`history_persist` items 1–8、JSON schema 1/8 entries/duplicate 0、重启
+`history_load` items=8，persistence 本轮 pass；此前 rerun4 readback 是预置
+同 token，本轮 `Copy back #2` 未被物理点击，write-back 仍 partial。不要把本页
+Linux pass 延伸成 Windows pass。
 
 ### Notifications
 
-**状态：通过发送、真实 toast 展示、默认点击与关闭事件；具名 `open` action 的物理激活未单独验证。**
+**历史状态：通过发送、真实 toast 展示、默认点击与关闭事件（MoUI 0.11.2，Linux X11/XFCE）；具名 `open` action 的物理激活未单独验证。**
 
 1. 剪贴板变化触发两次通知；`app.log`：
    `MODESK_TRACE notification_request id=modesk-clipboard-1/2 reason=clipboard-changed action=open` 与
@@ -193,13 +218,15 @@ app 日志 + 截图作为可点击回写证据。
    `kind=Dismissed`；`screen-toast-action.png` 显示 `Dismissed` 与事件列表。
 5. `screen-toasts-cleared.png` 显示 toast 已清除、app 状态与事件保持显式。
 
-未验证：`ActionInvoked("open")` 的物理触发（Dunst 侧未观测到具名 action；
-当前物理点击走 `default`）；`notification Opened` 试图恢复窗口失败是共享
-show gap（#171），不是通知投递失败。Windows 当前对带 actions 的通知直接
-返回 `Unavailable: Windows toast action buttons are not supported`，需由 WinBot
-记录实际失败码；macOS 通知未运行。
+历史基线未验证：`ActionInvoked("open")` 的物理触发（Dunst 侧未观测到具名
+action；本次物理点击走 `default`）；`notification Opened` 试图恢复窗口失败是
+当时共享 show gap（#171），不是通知投递失败；macOS 通知未运行。当前 Windows
+0.11.3 诊断轮记录 12 次带 `open` action 请求 Failure，随后 12 次 actionless
+fallback 记录 `notification_fallback outcome=Success`；具名 action buttons
+仍不可用，物理 toast 显示/点击和 event delivery 仍 Unverified，COM activator /
+AUMID 注册也未独立探针。
 
-## MoUI 缺口与 issue
+## MoUI 缺口与 issue（历史提交时状态）
 
 | Issue | 缺口 | 本轮证据 |
 | --- | --- | --- |
@@ -209,8 +236,12 @@ show gap（#171），不是通知投递失败。Windows 当前对带 actions 的
 | [#173](https://github.com/wzzc-dev/MoUI/issues/173) | tray action 只给原始 id，无 app-facing quit intent | `app.log` 的 quit 注入路径、`linux_skia/main.mbt` |
 | [#174](https://github.com/wzzc-dev/MoUI/issues/174) | Linux GlobalShortcuts portal 激活/超时折叠成 generic `Rejected` | `global-shortcut-portal.txt`、`dbus-monitor.log:60-66`、`app.log` |
 
-issue 清单另见 `docs/evidence/moui-issues.md`。均为 open，本轮未修改 MoUI
-主仓，也未提 PR。
+上述 issue 在本历史证据采集时曾有对应缺口；当前 GitHub 状态已全部关闭。
+`0.11.3` 已发布，MoUI 当前 open issues 为 0。#170/#171/#172/#173/#174 的相关
+修复/API 已进入 0.11.3，#175 外部消费者 spike 也已关闭。本轮未重跑 Linux
+0.11.3。Windows 0.11.3 新发现的上游候选 gaps 不是这些旧 issue 的复开，已在
+`docs/evidence/moui-issues.md` 中列为 owner 待决定是否登记的 MoUI 项；本轮
+未修改 MoUI 主仓，也未再提 PR/issue。
 
 ## 构建摩擦记录
 
@@ -225,5 +256,8 @@ issue 清单另见 `docs/evidence/moui-issues.md`。均为 open，本轮未修�
    services/timer/events/controls/quit，Linux 入口显式传入
    `@platform_host.app_environment(...)` 和 `quit` 回调。静态 agent 截图保留
    空环境以显示显式 `Unavailable`，避免误判。
-5. 当前项目没有 Windows/macOS 入口；`moui package --json` 只列出 `web`、`linux`。
-   Windows 由 WinBot 按 `docs/windows-l3-handoff.md` 添加平台并验证。
+5. 历史 0.11.2 提交当时没有 Windows/macOS 入口；当时的 `moui package --json`
+   只列出 `web`、`linux`。后续 owner 已在真机完成 Windows L3 并推送 PR #2，
+   2026-12-26 诊断轮通过 Mac Bot handoff 交由 WinBot 自动取证；当前仓库有
+   Windows Skia 入口和 Windows 证据，剩余 owner 物理项见
+   `docs/windows-l3-handoff.md`。

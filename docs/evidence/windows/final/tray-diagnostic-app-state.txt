@@ -1,0 +1,35 @@
+﻿state capture 2026-12-26T20:10:21.5139115+08:00 pid=20924
+running: id=20924 name=windows_skia session=1 start=2026-12-26T20:09:53.3403124+08:00 mainWinTitle=[MoDesk] hwnd=395738
+full shot 1440x960 -> tray-diagnostic-app-screen.png
+uia top-level windows: 1
+System.Windows.Automation.ControlType name=[MoDesk] rect=342,376,459,417 w=117 h=41 center=400,396
+System.Windows.Automation.ControlType name=[Window intent: visible] rect=486,383,675,410 w=189 h=27 center=580,396
+System.Windows.Automation.ControlType name=[Ctrl+Shift+D · tray Open/Quit · clipboard JSON] rect=714,383,1116,410 w=402 h=27 center=915,396
+System.Windows.Automation.ControlType name=[Desktop-services evidence probe · MoUI 0.11.3 · poll 250 ms · history limit 8] rect=342,425,1548,450 w=1206 h=25 center=945,438
+System.Windows.Automation.ControlType name=[Tray] rect=342,467,582,508 w=240 h=41 center=462,488
+System.Windows.Automation.ControlType name=[Configured: Open / Quit] rect=597,475,1497,500 w=900 h=25 center=1047,488
+System.Windows.Automation.ControlType name=[Global shortcut] rect=342,517,582,558 w=240 h=41 center=462,538
+System.Windows.Automation.ControlType name=[Registered: Ctrl+Shift+D] rect=597,525,1497,550 w=900 h=25 center=1047,538
+System.Windows.Automation.ControlType name=[Clipboard] rect=342,566,582,607 w=240 h=41 center=462,586
+System.Windows.Automation.ControlType name=[Waiting for first clipboard poll] rect=597,574,1497,599 w=900 h=25 center=1047,586
+System.Windows.Automation.ControlType name=[Notifications] rect=342,616,582,657 w=240 h=41 center=462,636
+System.Windows.Automation.ControlType name=[Idle] rect=597,624,1497,649 w=900 h=25 center=1047,636
+System.Windows.Automation.ControlType name=[History file] rect=342,665,582,706 w=240 h=41 center=462,686
+System.Windows.Automation.ControlType name=[Unavailable: unavailable: file does not exist] rect=597,673,1497,698 w=900 h=25 center=1047,686
+System.Windows.Automation.ControlType name=[Event sources] rect=342,714,582,755 w=240 h=41 center=462,734
+System.Windows.Automation.ControlType name=[tray=true shortcut=true notification=false timer=true clipboard_events=true] rect=597,722,1497,747 w=900 h=25 center=1047,734
+System.Windows.Automation.ControlType name=[Window control caps: minimize=true maximize=true fullscreen=true · show/unminimize=true · intent: Visible] rect=342,764,1548,789 w=1206 h=25 center=945,776
+System.Windows.Automation.ControlType name=[History path: C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\clipboard-history.json] rect=342,797,1548,828 w=1206 h=31 center=945,812
+System.Windows.Automation.ControlType name=[Clipboard history] rect=342,846,588,887 w=246 h=41 center=465,866
+System.Windows.Automation.ControlType name=[newest 3 · model limit 8] rect=838,854,1042,879 w=204 h=25 center=940,866
+System.Windows.Automation.ControlType name=[Poll clipboard now] rect=1293,837,1548,897 w=255 h=60 center=1420,867
+System.Windows.Automation.ControlType name=[No clipboard entries yet. Copy text in another app; clipboard change events (or the timer poll) capture it into JSON history.] rect=342,904,1548,955 w=1206 h=51 center=945,930
+System.Windows.Automation.ControlType name=[Recent desktop-service events] rect=342,963,775,1004 w=433 h=41 center=558,984
+System.Windows.Automation.ControlType name=[newest 5 · model max 14] rect=1334,971,1547,996 w=213 h=25 center=1440,984
+System.Windows.Automation.ControlType name=[• diagnostic delayed tray.set succeeded after first presented frame] rect=342,1013,1548,1038 w=1206 h=25 center=945,1026
+System.Windows.Automation.ControlType name=[• diagnostic delayed tray retry queued: trigger=first-frame-presented+1200ms] rect=342,1043,1548,1068 w=1206 h=25 center=945,1056
+System.Windows.Automation.ControlType name=[• history read unavailable: unavailable - file does not exist] rect=342,1074,1548,1099 w=1206 h=25 center=945,1086
+System.Windows.Automation.ControlType name=[• global shortcut registered: Ctrl+Shift+D] rect=342,1104,1548,1129 w=1206 h=25 center=945,1116
+System.Windows.Automation.ControlType name=[• tray.set succeeded: Open / Quit] rect=342,1135,1548,1160 w=1206 h=25 center=945,1148
+clipboard_now=[MODESK_CLIPBOARD_RERUN4_TOKEN_2026-12-25]
+done

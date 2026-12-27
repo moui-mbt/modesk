@@ -74,7 +74,7 @@ pub fn view(
     [] => column(
       [
         text(
-          "No clipboard entries yet. Copy text in another app; the timer polls it into JSON history.",
+          "No clipboard entries yet. Copy text in another app; clipboard change events (or the timer poll) capture it into JSON history.",
           width=680.0,
           wrap=true,
         ).caption(),
@@ -125,7 +125,9 @@ pub fn view(
             " notification=" +
             model.notification_events_available.to_string() +
             " timer=" +
-            model.timer_available.to_string(),
+            model.timer_available.to_string() +
+            " clipboard_events=" +
+            model.clipboard_events_available.to_string(),
           ),
           text(
             "Window control caps: minimize=" +
@@ -134,7 +136,9 @@ pub fn view(
             controls.can_maximize().to_string() +
             " fullscreen=" +
             controls.can_toggle_fullscreen().to_string() +
-            " · show/unminimize=Unavailable · intent: " +
+            " · show/unminimize=" +
+            controls.can_show().to_string() +
+            " · intent: " +
             model.window_status,
             width=800.0,
             wrap=true,

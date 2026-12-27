@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "windows_diag_stub.c" ],
+  targets: { },
+)

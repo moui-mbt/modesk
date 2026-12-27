@@ -1,0 +1,12 @@
+﻿state2 2026-12-26T20:15:51.2617700+08:00 pid=20924
+running: id=20924 name=windows_skia session=1 start=2026-12-26T20:09:53.3403124+08:00 title=[MoDesk] hwnd=395738
+window hwnd=0x609DA title=[MoDesk] rect=203,203,870,736 w=667 h=533 visible=True iconic=False
+full shot 1440x960 -> tray-diagnostic-app-screen2.png
+uia top-level windows: 1
+window name=[] rect=315,349,1293,1093
+BUTTON name=[Poll clipboard now] rect=1293,837,1548,897 w=255 h=60 center=1420,867
+BUTTON name=[Copy back #1 · MODESK_CLIPBOARD_BASELINE_TOKEN_2026-12-26] rect=342,904,1548,964 w=1206 h=60 center=945,934
+BUTTON name=[Copy back #2 · MODESK_CLIPBOARD_TARGET_TOKEN_2026-12-26] rect=342,970,1548,1030 w=1206 h=60 center=945,1000
+BUTTON name=[Copy back #3 · MODESK_PERSIST_03_2026-12-26] rect=342,1036,1548,1096 w=1206 h=60 center=945,1066
+clipboard_now=[MODESK_CLIPBOARD_BASELINE_TOKEN_2026-12-26]
+done

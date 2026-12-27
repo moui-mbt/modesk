@@ -1,0 +1,3 @@
+closing pid=22540 via CloseMainWindow 2026-12-25T11:17:36.8227826+08:00
+CloseMainWindow returned True
+exited code= 2026-12-25T11:17:36.9088808+08:00

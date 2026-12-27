@@ -1,0 +1,2 @@
+﻿clipboard_readback 2026-12-25T11:51:15.7350388+08:00 value=[MODESK_RESULT ]
+clipboard_readback_raw=[MODESK_RESULT ]

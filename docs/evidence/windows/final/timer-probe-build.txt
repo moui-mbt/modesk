@@ -1,0 +1,17 @@
+=== moon build windows_timer_probe ===
+windows_timer_probe_stub.c
+LINK : warning LNK4044: 无法识别的选项�?luser32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lgdi32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lkernel32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lole32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?loleaut32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lshell32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?ldwmapi”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?limm32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?ladvapi32”；已忽�?
+LINK : warning LNK4044: 无法识别的选项�?lshcore”；已忽�?
+  正在创建�?C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\tools\windows_timer_probe\windows_timer_probe.lib 和对�?C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\tools\windows_timer_probe\windows_timer_probe.exp
+Finished. moon: ran 5 tasks, now up to date
+Artifacts:
+  moui-mbt/modesk/tools/windows_timer_probe  native  C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\_build\native\debug\build\tools\windows_timer_probe\windows_timer_probe.exe
+COMMAND_EXIT=0

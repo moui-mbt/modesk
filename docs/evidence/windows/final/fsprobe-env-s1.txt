@@ -1,0 +1,8 @@
+exit=0
+path=C:\Users\chuang\modesk-hist-test.json
+path_len=37
+bytes_len=77
+write_ok
+exists=true
+hist_exists=True
+{"schema_version":1,"entries":["MODESK_CLIPBOARD_SHORTPATH_LIMA_2026-12-25"]}

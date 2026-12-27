@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "package",
+  "platform": "windows",
+  "app": "MoDesk",
+  "output": "C:\\Users\\chuang\\orca\\workspaces\\modesk\\modesk-windows-l3/dist/windows/MoDesk",
+  "validation": "manifest validation skipped (validator script not found)"
+}

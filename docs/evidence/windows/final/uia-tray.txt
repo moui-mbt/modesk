@@ -1,0 +1,8 @@
+UIA probe 2026-12-25T10:48:06.8134012+08:00 pid=19400 session=1
+NOTE: raw UIA tree dump via PowerShell UIAutomationClient
+desktop children matching pid: 1
+window: Name='' ClassName='MBWWindowClass' ControlType=ControlType.Group Handle=199066 Rect=56,96,975,736
+descendants named MoDesk: 1
+  elem: Name='MoDesk' Class='' Type=ControlType.Text Handle=0
+ToolbarWindow32 elements: 0
+probe done

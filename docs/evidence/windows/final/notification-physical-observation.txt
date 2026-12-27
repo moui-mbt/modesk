@@ -1,0 +1,12 @@
+timestamp=2026-12-26T22:06:00+08:00
+source=automated-log-only (owner physical observation unavailable this round)
+pid=20924
+observation=owner did not physically observe any toast during this round; no owner-physical screenshot (notification-actionless-physical.png) was taken and no tray-physical-actions.txt was recorded. The owner was asked repeatedly from 20:15 to 22:06 and did not act; the round was closed honestly per coordinator final call.
+automatic_evidence=flushed tray-diagnostic-app-stdout.txt contains, for each of 12 clipboard-changed notifications:
+  MODESK_TRACE notification_request id=modesk-clipboard-N reason=clipboard-changed action=open
+  MODESK_RESULT notification_send outcome=Failure id=modesk-clipboard-N code=unavailable message=Windows toast action buttons are not supported; send without actions
+  MODESK_TRACE notification_action_fallback id=modesk-clipboard-N actions=none reason=Windows-action-buttons-unsupported
+  MODESK_RESULT notification_fallback outcome=Success id=modesk-clipboard-N actions=none
+counts: notification_send outcome=Failure x12; notification_fallback outcome=Success x12
+MODESK_EVENT notification: NONE (notification_events=false in MODESK_TRACE init; no notification event source on MoUI 0.11.3 Windows)
+verdict=Unverified: actionless fallback Success is automatic log evidence only; it does not prove a toast was displayed, nor any click/Opened/Action/Dismissed event. The original action-request Failure is preserved and the actionless retry fired only on the exact rejection message.

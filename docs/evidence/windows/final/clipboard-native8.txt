@@ -1,0 +1,6 @@
+start 2026-12-25T11:05:02.3869135+08:00
+OpenClipboard=True err=203
+SetClipboardData returned=2300834938888 err=0
+IsClipboardFormatAvailable(CF_UNICODETEXT)=True
+Get-Clipboard=[MODESK_CLIPBOARD_NATIVE_KILO_2026-12-25]
+done 2026-12-25T11:05:05.8071577+08:00

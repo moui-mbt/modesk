@@ -1,0 +1,6 @@
+﻿start 2026-12-26T20:08:51.9247885+08:00
+closing pid=4368 started=12/25/2026 17:34:12 title=[MoDesk]
+CloseMainWindow returned True
+exited code=
+remaining windows_skia: 0
+done 2026-12-26T20:08:52.1325047+08:00

@@ -1,0 +1,37 @@
+﻿owner-physical uia dump 2026-12-25T11:51:14.8405440+08:00 pid=22220
+top-level windows: 1
+WINDOW name=[] class=[MBWWindowClass] type=[System.Windows.Automation.ControlType] rect=87,121,1599,1171 w=1512 h=1050 enabled=True
+TEXT name=[MoDesk]
+TEXT name=[Window intent: visible]
+TEXT name=[Ctrl+Shift+D · tray Open/Quit · clipboard JSON]
+TEXT name=[Desktop-services evidence probe · MoUI 0.11.3 · poll 250 ms · history limit 8]
+TEXT name=[Tray]
+TEXT name=[Unavailable: platform-error: Windows tray item could not be created]
+TEXT name=[Global shortcut]
+TEXT name=[Registered: Ctrl+Shift+D]
+TEXT name=[Clipboard]
+TEXT name=[Unchanged: clipboard text matches last capture]
+TEXT name=[Notifications]
+TEXT name=[Unavailable: unavailable: Windows toast action buttons are not supported; send without actions]
+TEXT name=[History file]
+TEXT name=[Unavailable: unavailable: file write failed]
+TEXT name=[Event sources]
+TEXT name=[tray=true shortcut=true notification=false timer=true clipboard_events=true]
+TEXT name=[Window control caps: minimize=true maximize=true fullscreen=true · show/unminimize=true · intent: Show intent: show queued]
+TEXT name=[History path: C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\history.json]
+TEXT name=[Clipboard history]
+TEXT name=[newest 3 · model limit 8]
+BUTTON name=[Poll clipboard now]
+BUTTON name=[Copy back #1 · MODESK_RESULT]
+BUTTON name=[Copy back #2 · MODESK_CLIPBOARD_SHORTPATH_LIMA_2026-12-25]
+TEXT name=[Recent desktop-service events]
+TEXT name=[newest 5 · model max 14]
+TEXT name=[• notification unavailable: unavailable - Windows toast action buttons are not supported; send without actions]
+TEXT name=[• history persistence unavailable: unavailable - file write failed]
+TEXT name=[• clipboard changed -> history #2: MODESK_RESULT]
+TEXT name=[• notification unavailable: unavailable - Windows toast action buttons are not supported; send without actions]
+TEXT name=[• history persistence unavailable: unavailable - file write failed]
+done
+shot 2160x1440 -> owner-physical-screen.png
+window hwnd=330074 getRect=True rect=76,76,1610,1182 iconic=False visible=True mainWinTitle=[MoDesk]
+window shot 1534x1106 -> owner-physical-window.png

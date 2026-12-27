@@ -1,0 +1,2 @@
+﻿MODESK_TRACE init tray=MoDesk actions=Open,Quit shortcut=Ctrl+Shift+D history_path=C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\clipboard-history.json poll_ms=250 history_limit=8 tray_events=true shortcut_events=true notification_events=false timer=true clipboard_events=true
+MODESK_RESULT history_load outcome=Success items=8 path=C:\Users\chuang\orca\workspaces\modesk\modesk-windows-l3\docs\evidence\windows\final\clipboard-history.json
