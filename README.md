@@ -5,6 +5,48 @@ tray, global shortcuts, clipboard history/notifications, window show/hide
 intents, and app-facing quit intent. It records explicit host failures and
 cannot claim unobserved behavior as a pass.
 
+## Screenshots
+
+These are committed evidence captures — historical Linux MoUI 0.11.2
+screenshots and one Windows MoUI 0.11.3 diagnostic-round screenshot — not new
+synthetic captures. Remaining Unverified Windows gaps (tray overflow/Open/Quit,
+shortcut `IsIconic` state, `Copy back #2` after-readback, and physical toast
+display/click) are tracked in `checks/desktop-capabilities.json` and
+`docs/windows-l3-verification-runbook.md`.
+
+<table>
+<tr>
+<td width="50%">
+<img src="docs/evidence/linux/final/screen-startup.png" width="420" alt="MoDesk startup window on Linux with service statuses, clipboard history, and a Dunst notification">
+<p>Historical Linux 0.11.2 startup window: explicit service statuses, three clipboard history entries, and the first Dunst notification for a clipboard change.</p>
+</td>
+<td width="50%">
+<img src="docs/evidence/linux/final/screen-tray-menu-physical.png" width="420" alt="XFCE physical tray menu with Open and Quit over the MoDesk window">
+<p>Historical Linux 0.11.2 physical XFCE tray menu with <code>Open</code> / <code>Quit</code>; MoDesk records <code>tray MenuOpened observed</code>.</p>
+</td>
+</tr>
+<tr>
+<td width="50%">
+<img src="docs/evidence/linux/final/screen-history-writeback.png" width="420" alt="MoDesk clipboard history after write-back on Linux">
+<p>Historical Linux 0.11.2 clipboard history after a physical <code>Copy back #2</code> click, showing <code>clipboard writeback succeeded</code> and updated history entries.</p>
+</td>
+<td width="50%">
+<img src="docs/evidence/linux/final/screen-toast-epsilon.png" width="420" alt="Two Dunst notifications over the MoDesk window on Linux">
+<p>Historical Linux 0.11.2 Dunst notifications for two clipboard changes, showing saved-history entries and persisted JSON history.</p>
+</td>
+</tr>
+<tr>
+<td width="50%">
+<img src="docs/evidence/linux/final/screen-toasts-cleared.png" width="420" alt="MoDesk window after Dunst notifications cleared on Linux">
+<p>Historical Linux 0.11.2 after the Dunst toasts were cleared: notification status is <code>Dismissed</code> and recent events record <code>Opened</code>/<code>Dismissed</code>; named <code>open</code> action activation was not independently verified.</p>
+</td>
+<td width="50%">
+<img src="docs/evidence/windows/final/tray-diagnostic-app-screen2.png" width="420" alt="Windows MoDesk diagnostic-round window with tray, shortcut, clipboard, and notification statuses">
+<p>Windows 0.11.3 diagnostic-round MoDesk window: configured tray actions, registered shortcut, actionless notification delivery, persisted 8-item clipboard JSON, and event-source flags. It does not show physical tray overflow/menu or toast interaction, which remain Unverified.</p>
+</td>
+</tr>
+</table>
+
 ## Implemented
 
 - **Tray:** sets a `MoDesk` tray item with `Open` / `Quit` actions, subscribes
